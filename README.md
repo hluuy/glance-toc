@@ -1,15 +1,17 @@
 # Glance TOC
 
-Obsidian 데스크톱의 Live Preview에서 오른쪽 막대에 마우스를 올리면 현재 노트의 목차가 열린다. 스크롤 위치에 따라 현재 제목이 강조된다. 같은 제목이 여러 번 등장해도 선택한 위치로 이동한다.
+Obsidian 데스크톱의 오른쪽 막대에 마우스를 올리면 현재 노트의 목차가 열린다. 커서와 독립적으로 읽는 위치를 강조하고, 같은 이름의 제목도 원문 위치로 구분한다.
 
-## v0.1.0 로컬 시험판
+## v0.2.0 로컬 시험판
 
-테스트 보관함의 `.obsidian/plugins/glance-toc/`에 main.js, manifest.json, styles.css를 넣고 Obsidian을 다시 연 다음 커뮤니티 플러그인 설정에서 Glance TOC를 켠다. 일반 Markdown 탭의 Live Preview를 사용한다.
+테스트 보관함의 `.obsidian/plugins/glance-toc/`에 main.js, manifest.json, styles.css를 넣는다. Obsidian을 다시 열고 커뮤니티 플러그인 설정에서 Glance TOC를 켠다. 이전 버전에서 업데이트할 때는 먼저 끄고 세 파일을 교체한 뒤 다시 켠다.
 
-- 막대에 100ms 머무르면 열리고 영역을 벗어나면 200ms 뒤 닫힌다.
-- 명령 팔레트에서 **Glance TOC: 현재 창의 목차 열기**를 실행할 수 있다. 방향키로 항목을 고르고 Enter로 이동하거나 Esc로 닫는다.
-- 오른쪽 여백이 20px 미만이면 막대가 숨겨진다. 이때도 명령을 사용할 수 있다.
-- 현재 대상은 활성 Live Preview 한 개다. Source Mode, Reading View, 여러 창의 독립적인 목차는 v0.2.0 범위다. 버전 하한 1.16.0과 이름, ID, 작성자는 잠정값이다. MIT 배포 전 저작권자 표기를 확정한다.
+- 일반 Markdown 탭의 Live Preview, Source Mode, Reading View에서 사용한다. 분할 창과 별도 창은 각각 스크롤과 강조 상태를 관리한다.
+- 막대에 100ms 머무르면 열리고 영역을 벗어나면 200ms 뒤 닫힌다. 오른쪽 여백이 20px 미만이면 막대가 숨겨진다.
+- 명령 팔레트에서 **Glance TOC: 현재 창의 목차 열기**를 실행한다. 방향키로 항목을 고르고 Enter로 이동하거나 Esc로 닫는다. 막대가 숨겨져도 명령은 동작한다.
+- 읽기 모드의 대상이 접혀 있으면 확인 가능한 상위 제목으로 이동한다. 렌더링 위치를 1초 안에 확인할 수 없으면 이동 시도를 중단하고 안내한다. 테마와 Obsidian 버전에 따른 DOM 차이가 영향을 줄 수 있다.
+
+[검증 범위와 남은 항목](docs/validation-0.2.0.md) · [제품 명세서 v3](Glance-TOC-Spec_v3.md) · [사전 기술 검증](docs/spike.md)
 
 ## 개발 및 검사
 
@@ -20,11 +22,13 @@ npm.cmd ci
 npm.cmd test
 npm.cmd run build
 npm.cmd run accept
+npm.cmd run perf
 ```
 
 - `npm run dev`는 변경 사항을 감시한다. 타입 검사는 `npm run build`에서 실행한다.
-- `npm run accept`는 별도 보관함에서 [명세서 v3](Glance-TOC-Spec_v3.md)의 T01~T05 주요 경로를 시험한다. [측정값](docs/accept-0.1.0.json)은 합성 포인터 이벤트, 직접 스크롤 및 클릭, 편집기 API를 사용한 결과다. 실제 마우스 동선, 휠과 테마별 시각 검수는 남아 있다.
-- `npm run spike`는 [5절 기술 검증](docs/spike.md)을 다시 실행한다.
-- 두 앱 시험은 Windows의 Obsidian 설치 프로그램 1.15.1과 사용자 앱 데이터의 obsidian-1.16.2.asar를 사용한다. 실행 파일은 OBSIDIAN_EXE로 지정할 수 있다. 버전을 바꾸려면 test/spike.mjs도 조정한다. obsidian-launcher가 버전 정보를 조회할 수 있다.
+- `npm run accept`는 세 모드와 다중 창을 검사한다. `npm run perf`는 Live Preview에서 30초간 스크롤한다. `npm run spike`는 초기 기술 검증을 다시 실행한다.
+- 앱 시험은 Windows의 Obsidian 설치 프로그램 1.15.1과 사용자 앱 데이터의 obsidian-1.16.2.asar를 사용한다. 실행 파일은 OBSIDIAN_EXE로 지정할 수 있다. 버전을 바꾸려면 test/spike.mjs도 조정한다. obsidian-launcher가 버전 정보를 조회할 수 있다.
 - 테스트마다 별도 임시 프로필과 .lab/run-*/GlanceLab이 생성된다. 시험 인스턴스는 종료되며 프로필과 측정 결과는 남는다. .lab의 번들은 시험 문서를 자동 편집하므로 배포하지 않는다. 일반 플러그인은 노트를 수정하거나 외부로 전송하지 않는다.
+
+버전 하한 1.16.0과 이름, ID, 작성자는 잠정값이다. MIT 배포 전 저작권자 표기를 확정한다.
 

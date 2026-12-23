@@ -3,15 +3,25 @@ import { EditorView } from "@codemirror/view";
 import { foldedRanges, unfoldEffect } from "@codemirror/language";
 import { outline, type Heading } from "./headings.ts";
 import { measure, preceding } from "./measure.ts";
+import { Reading, parents, type Sections } from "./reading.ts";
 
 const lengths = [24, 20, 16, 13, 10, 8];
 export class Toc extends Component {
   view: MarkdownView;
-  cm: EditorView;
-  constructor(view: MarkdownView, cm: EditorView) {
+  cm: EditorView | null;
+  reading?: Reading;
+  parent: number[] = [];
+  constructor(
+    view: MarkdownView,
+    cm: EditorView | null,
+    readonly scroll: HTMLElement,
+    readonly live: boolean,
+    sections: Sections,
+  ) {
     super();
     this.view = view;
     this.cm = cm;
+    if (!cm) this.reading = new Reading(view, scroll, sections);
   }
   get file() {
     return this.boundFile;
@@ -39,14 +49,23 @@ export class Toc extends Component {
   inputTop = 0;
   drag = false;
   previous?: HTMLElement;
-  get scroll() {
-    return this.cm.scrollDOM;
+  get body() {
+    return (
+      this.cm?.contentDOM ??
+      this.scroll.querySelector<HTMLElement>(".markdown-preview-sizer")
+    );
+  }
+  text() {
+    return (
+      this.cm?.state.doc.toString() ??
+      this.view.previewMode.get().replace(/\r\n/g, "\n")
+    );
   }
   get opened() {
     return this.root.hasClass("is-open");
   }
   onload() {
-    const { view, cm, scroll } = this;
+    const { view, scroll } = this;
     this.boundFile = view.file;
     const doc = scroll.ownerDocument;
     this.win = doc.defaultView!;
@@ -67,7 +86,7 @@ export class Toc extends Component {
         if (
           file !== this.file ||
           file !== view.file ||
-          data.replace(/\r\n/g, "\n") !== cm.state.doc.toString()
+          data.replace(/\r\n/g, "\n") !== this.text()
         )
           return;
         this.rebuild(cache);
@@ -91,7 +110,8 @@ export class Toc extends Component {
       this.inputTop = scroll.scrollTop;
     };
     this.registerDomEvent(scroll, "wheel", input, { passive: true });
-    this.registerDomEvent(scroll, "keydown", (e) => {
+    this.registerDomEvent(view.containerEl, "keydown", (e) => {
+      if (this.panel.contains(e.target as Node)) return;
       if (/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown| )$/.test(e.key))
         input();
     });
@@ -167,7 +187,31 @@ export class Toc extends Component {
       if (changed) this.layout();
     });
     resize.observe(scroll);
-    resize.observe(cm.contentDOM, { box: "content-box" });
+    let observed = this.body;
+    if (observed) resize.observe(observed, { box: "content-box" });
+    if (this.reading) {
+      const observer = new this.win.MutationObserver(() => {
+        const body = this.body;
+        if (body !== observed) {
+          if (observed) resize.unobserve(observed);
+          if (body) resize.observe(body, { box: "content-box" });
+          observed = body;
+          this.layout();
+        }
+        this.reading?.invalidate();
+        this.track();
+      });
+      observer.observe(scroll, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+      this.register(() => observer.disconnect());
+      this.registerDomEvent(scroll, "load", () => this.track(), true);
+      this.register(() => this.reading?.cancel());
+      if (this.reading.needsMapping()) view.previewMode.rerender(true);
+    }
     this.register(() => resize.disconnect());
     this.register(() => {
       this.clearTimer();
@@ -187,7 +231,7 @@ export class Toc extends Component {
     if (this.file !== this.view.file) return;
     this.win.clearTimeout(this.refresh);
     this.dirty = false;
-    const next = outline(this.cm.state.doc.toString(), cache);
+    const next = outline(this.text(), cache);
     if (JSON.stringify(next) === JSON.stringify(this.headings)) {
       this.track();
       return;
@@ -196,6 +240,7 @@ export class Toc extends Component {
     this.close();
     this.active = -1;
     this.headings = next;
+    this.parent = parents(next);
     this.lines = next.map((h) => h.line);
     this.panel.empty();
     this.rows = next.map(({ level, label }, i) => {
@@ -219,10 +264,13 @@ export class Toc extends Component {
   }
   layout() {
     if (!this.root.isConnected) return;
-    const { scroll, cm, root } = this;
+    const { scroll, root } = this;
     const box = scroll.getBoundingClientRect();
     const frame = this.view.contentEl.getBoundingClientRect();
-    const { hit, gap, fixed } = measure(scroll, cm.contentDOM);
+    const body = this.body;
+    const { hit, gap, fixed } = body?.clientWidth
+      ? measure(scroll, body)
+      : { hit: 0, gap: 0, fixed: 0 };
     const height = scroll.clientHeight;
     this.width = Number.isFinite(hit) ? hit : 0;
     this.capacity = Math.max(1, Math.floor((height * 0.7) / 8));
@@ -250,26 +298,37 @@ export class Toc extends Component {
     if (this.frame) return;
     this.frame = this.win.requestAnimationFrame(() => {
       this.frame = 0;
-      if (!this.root.isConnected || this.dirty) return;
-      const { cm, scroll } = this;
-      const max = scroll.scrollHeight - scroll.clientHeight;
+      this.updatePosition();
+    });
+  }
+  updatePosition() {
+    if (!this.root.isConnected || this.dirty) return;
+    const { cm, scroll } = this;
+    const max = scroll.scrollHeight - scroll.clientHeight;
+    const bottom = max > 0 && max - scroll.scrollTop <= 2;
+    let index = this.selected;
+    if (index >= 0 && this.reading) {
+      index = this.selected = this.reading.ancestor(
+        index,
+        this.lines,
+        this.parent,
+      );
+    }
+    if (index < 0 && this.reading)
+      index = this.reading.current(this.lines, this.parent, bottom);
+    else if (index < 0 && cm) {
       const y = scroll.getBoundingClientRect().top + 24 - cm.documentTop;
       const line =
         y < 0
           ? -1
           : cm.state.doc.lineAt(cm.lineBlockAtHeight(y).from).number - 1;
-      const index =
-        this.selected >= 0
-          ? this.selected
-          : max > 0 && max - scroll.scrollTop <= 2
-            ? this.lines.length - 1
-            : preceding(this.lines, line);
-      if (index === this.active) return;
-      this.rows[this.active]?.removeAttribute("aria-current");
-      this.active = index;
-      this.rows[index]?.setAttribute("aria-current", "location");
-      this.paint();
-    });
+      index = bottom ? this.lines.length - 1 : preceding(this.lines, line);
+    }
+    if (index === this.active) return;
+    this.rows[this.active]?.removeAttribute("aria-current");
+    this.active = index;
+    this.rows[index]?.setAttribute("aria-current", "location");
+    this.paint();
   }
   paint() {
     const { active, headings, capacity, rail, width } = this;
@@ -333,10 +392,12 @@ export class Toc extends Component {
     this.panel.inert = true;
   }
   cancelJump() {
+    this.reading?.cancel();
     this.selected = -1;
     this.win.cancelAnimationFrame(this.correction);
   }
   jump(i: number) {
+    if (!this.root.isConnected || !this.headings[i]) return;
     if (this.dirty || this.file !== this.view.file) {
       this.rebuild();
       return;
@@ -346,6 +407,13 @@ export class Toc extends Component {
     this.locked = this.inside;
     this.close();
     this.inputAt = -Infinity;
+    if (!cm) {
+      this.reading?.go(i, this.lines, this.parent, (actual) => {
+        this.selected = actual;
+        this.track();
+      });
+      return;
+    }
     this.selected = i;
     const pos = cm.state.doc.line(this.lines[i] + 1).from;
     const effects = [

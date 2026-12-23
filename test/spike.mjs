@@ -12,6 +12,8 @@ import { setTimeout as wait } from "node:timers/promises";
 import Launcher from "obsidian-launcher";
 import assert from "node:assert/strict";
 const accept = process.argv.includes("--accept");
+const perf = process.argv.includes("--perf");
+const attempts = perf ? 180 : 120;
 const exe =
   process.env.OBSIDIAN_EXE ||
   join(process.env.LOCALAPPDATA, "Programs", "Obsidian", "Obsidian.exe");
@@ -71,6 +73,33 @@ writeFileSync(
   '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="260"><rect width="500" height="260" fill="teal"/></svg>',
 );
 console.log(root);
+if (perf) {
+  const blocks = Array.from({ length: 500 }, (_, i) =>
+    [
+      "# Section " + i,
+      ...Array.from({ length: 20 }, (_, n) => "Body " + i + " " + n),
+      ...(i % 20 === 0
+        ? [
+            "",
+            "| Left | Right |",
+            "|---|---|",
+            "| " + "W".repeat(300) + " | text |",
+            "",
+            "~~~",
+            "X".repeat(300),
+            "~~~",
+            "",
+            "![[delay.svg|1800]]",
+          ]
+        : []),
+      "",
+    ].join("\n"),
+  );
+  writeFileSync(
+    join(vault, "Long.md"),
+    ["Introduction\n".repeat(80), ...blocks].join("\n"),
+  );
+}
 const child = spawn(
   exe,
   ["--user-data-dir=" + profile, "--disable-background-networking"],
@@ -82,20 +111,21 @@ const child = spawn(
 );
 const report = join(vault, "result.json");
 try {
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < attempts; i++) {
     await wait(500);
     if (existsSync(report)) {
       const raw = readFileSync(report, "utf8");
       if (!raw.trim().endsWith("}")) {
-        if (i === 89) throw Error("Incomplete report");
+        if (i === attempts - 1) throw Error("Incomplete report");
         continue;
       }
       const data = JSON.parse(raw);
       console.log(JSON.stringify(data));
       assert(!data.error, data.error);
       if (accept) {
-        assert(data["T05 empty"]);
-        copyFileSync(report, ".lab/accept.json");
+        if (perf) assert(data.performance);
+        else assert(data["T05 empty"]);
+        copyFileSync(report, perf ? ".lab/perf.json" : ".lab/accept.json");
         break;
       }
       assert.equal(data.lines.length, 10);
@@ -131,7 +161,7 @@ try {
       copyFileSync(report, ".lab/latest.json");
       break;
     }
-    if (child.exitCode !== null || i === 89)
+    if (child.exitCode !== null || i === attempts - 1)
       throw Error("No probe report. Exit " + child.exitCode);
   }
 } finally {

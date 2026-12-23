@@ -1,9 +1,10 @@
 {
   "name": "glance-toc",
-  "version": "0.1.0",
-  "description": "Floating outline and heading navigation for Live Preview",
+  "version": "0.2.0",
+  "description": "Floating outline for Markdown editors and Reading View",
   "main": "main.js",
   "scripts": {
+    "perf": "npm run build && node build.mjs --accept && node test/spike.mjs --accept --perf",
     "test": "node --test test/*.test.mjs",
     "build": "tsc --noEmit && node build.mjs",
     "dev": "node build.mjs --watch",
