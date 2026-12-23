@@ -1,0 +1,76 @@
+const en = {
+  toc: "Table of contents",
+  open: "Open table of contents",
+  saveError: "Could not save settings. Check write access to your vault.",
+  filtered: "No headings match the selected depth.",
+  empty: "This note has no headings.",
+  missing: "Could not locate the heading.",
+  folded: "Jumped to the parent heading of the folded section.",
+  appearance: "Appearance",
+  side: "Bar position",
+  sideHint:
+    "If the margin is narrower than 20 px, use the command to open the outline.",
+  right: "Right",
+  left: "Left",
+  depth: "Heading depth",
+  depthHint: "Show headings up to this level in the bars and the list.",
+  first: "H1 only",
+  accent: "Use theme accent color",
+  accentHint:
+    "Highlight the current bar and the line next to the current heading.",
+  color: "Custom accent color",
+  mouse: "Hover behavior",
+  opening: "Open delay",
+  closing: "Close delay",
+  tracking: "Reading position",
+  baseline: "Tracking method",
+  baselineHint:
+    "Highlight headings as they cross this line. Selecting a heading also aligns it with the line.",
+  pixels: "Fixed distance",
+  percent: "Percentage of view height",
+  distance: "Distance from the top",
+  ratio: "Percentage from the top",
+  resetAll: "Reset all settings",
+  resetHint: "Restore the defaults for this vault.",
+  reset: "Restore defaults",
+};
+const ko: typeof en = {
+  toc: "목차",
+  open: "현재 창의 목차 열기",
+  saveError:
+    "목차 설정을 저장하지 못했습니다. 보관함의 쓰기 권한을 확인하세요.",
+  filtered: "설정한 깊이에 표시할 제목이 없습니다",
+  empty: "이 노트에 제목이 없습니다",
+  missing: "제목 위치를 확인할 수 없습니다",
+  folded: "접힌 영역의 상위 제목으로 이동했습니다",
+  appearance: "목차 표시",
+  side: "막대 위치",
+  sideHint:
+    "선택한 쪽의 여백이 20px보다 좁으면 명령으로 목차를 열 수 있습니다.",
+  right: "오른쪽",
+  left: "왼쪽",
+  depth: "표시할 제목 깊이",
+  depthHint: "선택한 단계까지 막대와 목록에 표시합니다.",
+  first: "H1만",
+  accent: "테마 강조색 사용",
+  accentHint: "현재 위치의 막대와 제목 옆 강조선에 적용합니다.",
+  color: "사용자 지정 강조색",
+  mouse: "마우스 반응",
+  opening: "열기 지연",
+  closing: "닫기 지연",
+  tracking: "읽는 위치 추적",
+  baseline: "기준선 방식",
+  baselineHint:
+    "제목이 기준선을 지나면 강조가 바뀝니다. 제목을 선택할 때도 이 선에 맞춥니다.",
+  pixels: "고정 거리",
+  percent: "본문 높이 비율",
+  distance: "본문 상단에서 거리",
+  ratio: "본문 상단에서 비율",
+  resetAll: "모든 설정 초기화",
+  resetHint: "이 보관함의 Glance TOC 설정을 기본값으로 되돌립니다.",
+  reset: "기본값 복원",
+};
+
+export function messages(language: string) {
+  return /^ko(?:[-_]|$)/i.test(language) ? ko : en;
+}

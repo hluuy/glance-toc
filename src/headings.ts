@@ -6,7 +6,7 @@ export function plain(raw: string) {
   return raw
     .replace(
       /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,
-      (_, target, alias) => alias ?? target,
+      (_, target: string, alias: string | undefined) => alias ?? target,
     )
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/(\*\*|__|~~|\*|`+)(.+?)\1/g, "$2")

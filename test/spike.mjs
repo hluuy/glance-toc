@@ -14,6 +14,7 @@ import assert from "node:assert/strict";
 const accept = process.argv.includes("--accept");
 const perf = process.argv.includes("--perf");
 const settings = process.argv.includes("--settings");
+const themes = process.argv.includes("--themes");
 const attempts = perf ? 180 : 120;
 const exe =
   process.env.OBSIDIAN_EXE ||
@@ -28,8 +29,9 @@ writeFileSync(join(vault, "GlanceLabFixture.md"), "Glance TOC test fixture");
 const json = (file, obj) => writeFileSync(file, JSON.stringify(obj));
 
 const update = join(process.env.APPDATA, "obsidian", "obsidian-1.16.2.asar");
-const makeProfile = () =>
+const makeProfile = (language) =>
   new Launcher().setupConfigDir({
+    localStorage: language ? { language } : undefined,
     vault,
     appVersion: "1.16.2",
     installerVersion: "1.15.1",
@@ -103,9 +105,31 @@ if (perf) {
   );
 }
 const results = [];
-for (const phase of settings ? ["save", "restore", "verify"] : ["result"]) {
+const matrix = ["Default", "Minimal", "AnuPpuccin"].flatMap((theme) => [
+  theme + "-light",
+  theme + "-dark",
+]);
+if (themes)
+  await new Launcher().installThemes(vault, [
+    { name: "Minimal", version: "9.1.4", enabled: false },
+    { name: "AnuPpuccin", version: "1.6.1", enabled: false },
+  ]);
+for (const phase of themes
+  ? matrix
+  : settings
+    ? ["save", "restore", "verify"]
+    : ["result"]) {
   if (settings) writeFileSync(join(vault, "settings-phase.txt"), phase);
-  const profile = await makeProfile();
+  const [name, mode] = phase.split("-");
+  const language = mode === "light" ? "en" : "ko";
+  if (themes) {
+    writeFileSync(join(vault, "theme-phase.txt"), phase);
+    json(join(config, "appearance.json"), {
+      cssTheme: name === "Default" ? "" : name,
+      theme: mode === "light" ? "moonstone" : "obsidian",
+    });
+  }
+  const profile = await makeProfile(themes ? language : undefined);
   const child = spawn(
     exe,
     [
@@ -134,6 +158,13 @@ for (const phase of settings ? ["save", "restore", "verify"] : ["result"]) {
         const data = JSON.parse(raw);
         console.log(JSON.stringify(data));
         assert(!data.error, data.error);
+        if (themes) {
+          assert.equal(data.language, language);
+          assert.equal(data.mode, mode);
+          assert(data.verified);
+          results.push(data);
+          break;
+        }
         if (settings) {
           assert.equal(data.phase, phase);
           results.push(data);
@@ -186,7 +217,8 @@ for (const phase of settings ? ["save", "restore", "verify"] : ["result"]) {
   } finally {
     if (child.exitCode === null) child.kill();
   }
-  if (settings) await wait(750);
+  if (settings || themes) await wait(750);
 }
+if (themes) writeFileSync(".lab/themes.json", JSON.stringify(results, null, 2));
 if (settings)
   writeFileSync(".lab/settings.json", JSON.stringify(results, null, 2));

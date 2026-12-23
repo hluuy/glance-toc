@@ -1,8 +1,10 @@
+import { ui } from "./locale.ts";
 import Glance from "./main.ts";
 import { MarkdownView } from "obsidian";
 import { performanceRun } from "./performance.ts";
 import { checkSettings } from "./check-settings.ts";
 import { measure } from "./measure.ts";
+import { checkTheme } from "./check-theme.ts";
 export default class Acceptance extends Glance {
   private testing = false;
   async onload() {
@@ -17,6 +19,20 @@ export default class Acceptance extends Glance {
       )
         return;
       const report: Record<string, unknown> = {};
+      if (await vault.adapter.exists("theme-phase.txt")) {
+        const phase = await vault.adapter.read("theme-phase.txt");
+        if (!/^(Default|Minimal|AnuPpuccin)-(dark|light)$/.test(phase)) return;
+        try {
+          await checkTheme(this, phase, report);
+        } catch (e) {
+          report.error = String(e);
+        }
+        await vault.adapter.write(
+          phase + ".json",
+          JSON.stringify(report, null, 2),
+        );
+        return;
+      }
       if (await vault.adapter.exists("settings-phase.txt")) {
         const phase = await vault.adapter.read("settings-phase.txt");
         if (!["save", "restore", "verify"].includes(phase)) return;
@@ -154,7 +170,7 @@ export default class Acceptance extends Glance {
         check(
           "panel accessible name",
           !toc.panel.hasAttribute("aria-label") &&
-            win.document.getElementById(labelId)?.textContent === "목차" &&
+            win.document.getElementById(labelId)?.textContent === ui.toc &&
             !toc.panel.hasAttribute("title"),
         );
         rows()[0].dispatchEvent(

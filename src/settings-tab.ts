@@ -1,3 +1,4 @@
+import { ui } from "./locale.ts";
 import {
   PluginSettingTab,
   type SettingDefinitionItem,
@@ -46,25 +47,25 @@ export class GlanceSettingsTab extends PluginSettingTab {
     return [
       {
         type: "group",
-        heading: "목차 표시",
+        heading: ui.appearance,
         items: [
           {
-            name: "막대 위치",
-            desc: "선택한 쪽의 여백이 20px보다 좁으면 명령으로 목차를 열 수 있습니다.",
+            name: ui.side,
+            desc: ui.sideHint,
             control: {
               type: "dropdown",
               key: "side",
-              options: { right: "오른쪽", left: "왼쪽" },
+              options: { right: ui.right, left: ui.left },
             },
           },
           {
-            name: "표시할 제목 깊이",
-            desc: "선택한 단계까지 막대와 목록에 표시합니다.",
+            name: ui.depth,
+            desc: ui.depthHint,
             control: {
               type: "dropdown",
               key: "depth",
               options: {
-                1: "H1만",
+                1: ui.first,
                 2: "H1–H2",
                 3: "H1–H3",
                 4: "H1–H4",
@@ -74,12 +75,12 @@ export class GlanceSettingsTab extends PluginSettingTab {
             },
           },
           {
-            name: "테마 강조색 사용",
-            desc: "현재 위치의 막대와 제목 옆 강조선에 적용합니다.",
+            name: ui.accent,
+            desc: ui.accentHint,
             control: { type: "toggle", key: "themeAccent" },
           },
           {
-            name: "사용자 지정 강조색",
+            name: ui.color,
             visible: () => !this.glance.preferences.themeAccent,
             control: { type: "color", key: "color" },
           },
@@ -87,33 +88,33 @@ export class GlanceSettingsTab extends PluginSettingTab {
       },
       {
         type: "group",
-        heading: "마우스 반응",
+        heading: ui.mouse,
         items: [
-          slider("열기 지연", "openDelay", "ms"),
-          slider("닫기 지연", "closeDelay", "ms"),
+          slider(ui.opening, "openDelay", "ms"),
+          slider(ui.closing, "closeDelay", "ms"),
         ],
       },
       {
         type: "group",
-        heading: "읽는 위치 추적",
+        heading: ui.tracking,
         items: [
           {
-            name: "기준선 방식",
-            desc: "제목이 기준선을 지나면 강조가 바뀝니다. 제목을 선택할 때도 이 선에 맞춥니다.",
+            name: ui.baseline,
+            desc: ui.baselineHint,
             control: {
               type: "dropdown",
               key: "baseline",
-              options: { pixels: "고정 거리", percent: "본문 높이 비율" },
+              options: { pixels: ui.pixels, percent: ui.percent },
             },
           },
           slider(
-            "본문 상단에서 거리",
+            ui.distance,
             "pixels",
             "px",
             () => this.glance.preferences.baseline === "pixels",
           ),
           slider(
-            "본문 상단에서 비율",
+            ui.ratio,
             "percent",
             "%",
             () => this.glance.preferences.baseline === "percent",
@@ -121,11 +122,11 @@ export class GlanceSettingsTab extends PluginSettingTab {
         ],
       },
       {
-        name: "모든 설정 초기화",
-        desc: "이 보관함의 Glance TOC 설정을 기본값으로 되돌립니다.",
+        name: ui.resetAll,
+        desc: ui.resetHint,
         render: (setting) => {
           setting.addButton((button) =>
-            button.setButtonText("기본값 복원").onClick(() => this.reset()),
+            button.setButtonText(ui.reset).onClick(() => this.reset()),
           );
         },
       },

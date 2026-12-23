@@ -1,3 +1,4 @@
+import { ui } from "./locale.ts";
 import { Component, MarkdownView, type CachedMetadata } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import { foldedRanges, unfoldEffect } from "@codemirror/language";
@@ -5,6 +6,7 @@ import { outline, type Heading } from "./headings.ts";
 import { measure, preceding } from "./measure.ts";
 import { Reading, parents, type Sections } from "./reading.ts";
 import { baseline, type Preferences } from "./settings.ts";
+import { needsEdge } from "./contrast.ts";
 
 const lengths = [24, 20, 16, 13, 10, 8];
 export class Toc extends Component {
@@ -101,7 +103,7 @@ export class Toc extends Component {
       attr: { "aria-hidden": "true" },
     });
     // Keep a navigation landmark name without an aria-label hover tooltip.
-    const label = this.root.createSpan({ text: "목차" });
+    const label = this.root.createSpan({ text: ui.toc });
     label.id = "glance-label-" + this.win.crypto.randomUUID();
     label.hidden = true;
     this.panel = this.root.createEl("nav", {
@@ -405,6 +407,14 @@ export class Toc extends Component {
       (fixed > 0 ? 0 : 12);
     const offset = this.width ? (gap - hit) / 2 : 0;
     root.toggleClass("is-left", left);
+    root.toggleClass(
+      "glance-low-contrast",
+      !this.settings.themeAccent &&
+        needsEdge(
+          this.settings.color,
+          this.win.getComputedStyle(this.panel).backgroundColor,
+        ),
+    );
     root.setCssProps({
       "--glance-accent": this.settings.themeAccent
         ? "var(--interactive-accent)"

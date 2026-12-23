@@ -1,3 +1,4 @@
+import { ui } from "./locale.ts";
 import { MarkdownView, Notice } from "obsidian";
 import { preceding } from "./measure.ts";
 import type { Heading } from "./headings.ts";
@@ -130,7 +131,7 @@ export class Reading {
       const elapsed = this.win.performance.now() - start;
       if (elapsed >= 1000) {
         done(-1);
-        new Notice("제목 위치를 확인할 수 없습니다");
+        new Notice(ui.missing);
         return;
       }
       const visibleParent = this.ancestor(actual, lines, parent);
@@ -147,8 +148,7 @@ export class Reading {
           this.scroll.scrollTop += box.top - viewport.top - offset;
         } else if (box.bottom > viewport.top && box.top < viewport.bottom) {
           done(actual);
-          if (actual !== i)
-            new Notice("접힌 영역의 상위 제목으로 이동했습니다");
+          if (actual !== i) new Notice(ui.folded);
           return;
         }
       } else if (

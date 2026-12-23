@@ -1,3 +1,4 @@
+import { ui } from "./locale.ts";
 import { MarkdownView, Plugin, Notice, editorLivePreviewField } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import { Toc } from "./toc.ts";
@@ -18,9 +19,7 @@ export default class Glance extends Plugin {
         if (this.preferences === next) await this.saveData(next);
       })
       .catch(() => {
-        new Notice(
-          "목차 설정을 저장하지 못했습니다. 보관함의 쓰기 권한을 확인하세요.",
-        );
+        new Notice(ui.saveError);
       });
     return this.writes;
   }
@@ -124,16 +123,12 @@ export default class Glance extends Plugin {
     w.onLayoutReady(schedule);
     this.addCommand({
       id: "open",
-      name: "현재 창의 목차 열기",
+      name: ui.open,
       checkCallback: (checking) => {
         const current = this.current;
         if (!current) return false;
         if (!checking && !current.open(true))
-          new Notice(
-            current.allHeadings.length
-              ? "설정한 깊이에 표시할 제목이 없습니다"
-              : "이 노트에 제목이 없습니다",
-          );
+          new Notice(current.allHeadings.length ? ui.filtered : ui.empty);
         return true;
       },
     });

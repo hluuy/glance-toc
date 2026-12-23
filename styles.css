@@ -111,7 +111,7 @@
   box-sizing: border-box;
   text-align: left;
   width: 100%;
-  height: 30px;
+  height: max(30px, 2em);
   border: 0;
   border-radius: var(--radius-s);
   padding: 0 10px 0 calc(12px + var(--indent));
@@ -144,6 +144,10 @@
 }
 .glance-toc button.glance-row:hover {
   background: var(--background-modifier-hover);
+}
+.glance-toc.glance-low-contrast .glance-bar.is-current,
+.glance-toc.glance-low-contrast button.glance-row[aria-current]::before {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-normal) 70%, transparent);
 }
 .glance-toc button.glance-row:focus-visible {
   outline: 2px solid var(--interactive-accent);
