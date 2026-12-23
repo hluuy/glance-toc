@@ -104,7 +104,7 @@ npm.cmd run build
 ## 관련 문서
 
 - [변경 이력 (CHANGELOG)](CHANGELOG.md)
-- [v1.0.0 검증 기록](docs/validation-1.0.0.md)
+- [v1.0.1 검증 기록](docs/validation-1.0.1.md)
 - [제품 명세서 v3](Glance-TOC-Spec_v3.md)
 - [강조 방식 비교](docs/focus-comparison.html)
 

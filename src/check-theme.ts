@@ -99,7 +99,7 @@ export async function checkTheme(
       panel.height > view.height * 0.7 + 1
     )
       throw Error("Layout " + key);
-    pane.root.style.setProperty("--font-ui-small", "20px");
+    pane.root.setCssProps({ "--font-ui-small": "20px" });
     if (row.clientHeight < 36) throw Error("Large font");
     pane.root.style.removeProperty("--font-ui-small");
     pane.configure({

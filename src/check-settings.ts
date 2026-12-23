@@ -53,7 +53,7 @@ export async function checkSettings(
   if (phase === "restore") {
     const reset = tab.getSettingDefinitions().at(-1)!;
     if (!("render" in reset) || !reset.render) throw Error("missing reset");
-    const setting = new Setting(win.document.createElement("div"));
+    const setting = new Setting(win.createDiv());
     reset.render(setting, {} as import("obsidian").SettingGroup);
     setting.controlEl.querySelector("button")!.click();
     await wait(500);

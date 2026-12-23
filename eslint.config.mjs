@@ -2,15 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import obsidianmd from "eslint-plugin-obsidianmd";
 
 export default defineConfig([
-  globalIgnores([
-    "dist/**",
-    ".lab/**",
-    "main.js",
-    "src/lab.ts",
-    "src/accept.ts",
-    "src/performance.ts",
-    "src/check-*.ts",
-  ]),
+  globalIgnores(["dist/**", ".lab/**", "main.js"]),
   ...obsidianmd.configs.recommended,
   {
     languageOptions: { parserOptions: { projectService: true } },

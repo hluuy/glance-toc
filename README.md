@@ -106,7 +106,7 @@ npm run build
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
-- [v1.0.0 Validation Report (Korean)](docs/validation-1.0.0.md)
+- [v1.0.1 Validation Report (Korean)](docs/validation-1.0.1.md)
 - [Product Specification (v3, Korean)](Glance-TOC-Spec_v3.md)
 
 ## License

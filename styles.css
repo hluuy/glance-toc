@@ -98,7 +98,10 @@
 }
 .glance-toc .glance-full-title {
   position: absolute;
+  top: var(--title-top, auto);
   right: 0;
+  bottom: var(--title-bottom, auto);
+  max-height: var(--title-max);
   box-sizing: border-box;
   width: max-content;
   max-width: min(380px, var(--panel-max));

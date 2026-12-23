@@ -1,6 +1,6 @@
 {
   "name": "glance-toc",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Floating outline for Markdown editors and Reading View",
   "main": "main.js",
   "scripts": {
@@ -27,7 +27,7 @@
     "url": "https://github.com/hluuy/glance-toc.git"
   },
   "license": "MIT",
-  "type": "commonjs",
+  "type": "module",
   "private": true,
   "dependencies": {
     "@codemirror/language": "^6.13.1",

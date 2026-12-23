@@ -31,7 +31,7 @@ export class Toc extends Component {
     return this.boundFile;
   }
   private boundFile?: MarkdownView["file"];
-  win!: Window & typeof globalThis;
+  win!: typeof window;
   root!: HTMLElement;
   rail!: HTMLElement;
   panel!: HTMLElement;
@@ -103,8 +103,7 @@ export class Toc extends Component {
     this.boundFile = view.file;
     const doc = scroll.ownerDocument;
     this.win = doc.defaultView!;
-    this.root = doc.createElement("div");
-    this.root.className = "glance-toc";
+    this.root = this.win.createDiv({ cls: "glance-toc" });
     this.rail = this.root.createDiv({
       cls: "glance-rail",
       attr: { "aria-hidden": "true" },
@@ -380,9 +379,13 @@ export class Toc extends Component {
     const below = this.root.clientHeight - above - this.panel.offsetHeight;
     const useTop = above > below;
     tip.setCssProps({
-      top: useTop ? "auto" : above + this.panel.offsetHeight + 6 + "px",
-      bottom: useTop ? this.root.clientHeight - above + 6 + "px" : "auto",
-      "max-height": Math.max(0, Math.max(above, below) - 10) + "px",
+      "--title-top": useTop
+        ? "auto"
+        : above + this.panel.offsetHeight + 6 + "px",
+      "--title-bottom": useTop
+        ? this.root.clientHeight - above + 6 + "px"
+        : "auto",
+      "--title-max": Math.max(0, Math.max(above, below) - 10) + "px",
     });
     tip.hidden = false;
     tip.scrollTop = 0;

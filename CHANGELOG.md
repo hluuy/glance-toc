@@ -2,6 +2,11 @@
 
 All notable changes to **Glance TOC** are documented in this file.
 
+## [1.0.1] - 2026-12-23
+
+- Resolved the errors and warnings from the Obsidian community plugin review. Behavior is unchanged.
+- Linted every source file, including test-only code.
+
 ## [1.0.0] - 2026-12-23
 
 First public release. Earlier versions listed below were development builds and were not published.
