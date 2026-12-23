@@ -2,6 +2,10 @@
 
 All notable changes to **Glance TOC** are documented in this file.
 
+## [0.10.2] - Unreleased
+
+- Kept the rail within 16 px of the pane edge instead of centering it in wide margins.
+
 ## [0.10.1] - Unreleased
 
 - Replaced the tracking method setting with a single distance from the top. The percentage option is gone, and saved distances are kept.

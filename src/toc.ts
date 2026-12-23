@@ -459,7 +459,8 @@ export class Toc extends Component {
       scroll.clientLeft -
       scroll.clientWidth +
       (fixed > 0 ? 0 : 12);
-    const offset = this.width ? (gap - hit) / 2 : 0;
+    // Center in tight margins, but stay near the pane edge in wide ones.
+    const offset = this.width ? Math.min(16, (gap - hit) / 2) : 0;
     root.toggleClass("is-left", left);
     root.toggleClass(
       "glance-low-contrast",

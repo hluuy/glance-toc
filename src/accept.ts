@@ -481,6 +481,18 @@ export default class Acceptance extends Glance {
                 Math.abs(width - (value === 19 ? 0 : value * 0.75)) < 0.05,
             );
           }
+          // A wide margin must not pull the rail away from the pane edge.
+          body.style.transform = "translateX(" + (gap - 400) + "px)";
+          restored.layout();
+          const inner =
+            restored.scroll.getBoundingClientRect().left +
+            restored.scroll.clientLeft +
+            restored.scroll.clientWidth;
+          const edge = inner - restored.rail.getBoundingClientRect().right;
+          report.wideEdge = edge;
+          check("T07 wide edge", restored.width === 32 && edge <= 28.5);
+          body.style.transform = "translateX(" + (gap - 19) + "px)";
+          restored.layout();
           restored.open(true);
           await wait(200);
           check(

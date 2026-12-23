@@ -1,6 +1,6 @@
 {
   "name": "glance-toc",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "Floating outline for Markdown editors and Reading View",
   "main": "main.js",
   "scripts": {
