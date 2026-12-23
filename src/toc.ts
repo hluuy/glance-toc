@@ -194,9 +194,12 @@ export class Toc extends Component {
           this.hover(true);
           return;
         }
+        if (!this.width) {
+          this.hover(false);
+          return;
+        }
         const r = this.rail.getBoundingClientRect();
         const over =
-          this.width > 0 &&
           e.clientX >= r.left &&
           e.clientX < r.right &&
           e.clientY >= r.top &&
@@ -381,7 +384,7 @@ export class Toc extends Component {
       this.rail.empty();
       return;
     }
-    this.view.contentEl.appendChild(this.root);
+    if (!this.root.isConnected) this.view.contentEl.appendChild(this.root);
     this.layout();
   }
   layout() {
@@ -574,8 +577,13 @@ export class Toc extends Component {
       });
       return;
     }
+    const lineNo = this.lines[i] + 1;
+    if (lineNo < 1 || lineNo > cm.state.doc.lines) {
+      this.rebuild();
+      return;
+    }
     this.selected = i;
-    const pos = cm.state.doc.line(this.lines[i] + 1).from;
+    const pos = cm.state.doc.line(lineNo).from;
     const effects = [
       EditorView.scrollIntoView(pos, { y: "start", yMargin: this.offset }),
     ];

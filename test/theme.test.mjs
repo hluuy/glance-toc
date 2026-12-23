@@ -7,6 +7,7 @@ test("배경과 유사한 강조색에만 테두리 추가", () => {
   assert(needsEdge("#101010", "rgb(20,20,20)"));
   assert(!needsEdge("#000000", "rgb(255, 255, 255)"));
   assert(!needsEdge("#ffeeff", "rgb(15, 15, 15)"));
+  assert(!needsEdge("#000000", "rgba(255, 255, 255, 1)"));
   assert(needsEdge("#ffffff", "rgba(0,0,0,.5)"));
 });
 test("가운데 정렬된 테마의 줄 너비와 최대 너비 적용", () => {

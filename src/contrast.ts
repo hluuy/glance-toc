@@ -8,11 +8,13 @@ function luminance(rgb: number[]) {
 }
 
 export function needsEdge(accent: string, background: string) {
-  const rgb = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(background);
+  const rgb = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*1(?:\.0+)?)?\)$/.exec(
+    background,
+  );
   if (!rgb) return true;
   const a = luminance(
     [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)),
   );
-  const b = luminance(rgb.slice(1).map(Number));
+  const b = luminance(rgb.slice(1, 4).map(Number));
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 3;
 }
