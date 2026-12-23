@@ -283,10 +283,23 @@ export default class Acceptance extends Glance {
         );
         const read = await mode("preview");
         check("reading", !!read.reading && read.lines.length === 10);
-        view.previewMode.applyScroll(371);
-        await wait(400);
-        report.long = read.active;
+        // Mode restoration can overwrite the fixture scroll. Verify the
+        // viewport independently before asserting the plugin's active row.
+        const arrivals: number[] = [];
+        for (let attempt = 0; attempt < 3; attempt++) {
+          view.previewMode.applyScroll(371);
+          await wait(400);
+          const line = view.previewMode.getScroll();
+          arrivals.push(line);
+          if (Math.abs(line - 371) < 2) break;
+        }
+        report.scrollAttempts = arrivals;
         report.scrollLine = view.previewMode.getScroll();
+        check(
+          "long section viewport",
+          Math.abs(view.previewMode.getScroll() - 371) < 2,
+        );
+        report.long = read.active;
         check("long section", read.active === 0);
         const started = win.performance.now();
         read.jump(2);

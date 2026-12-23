@@ -24,11 +24,11 @@ const folder = join(plugins, "glance-toc");
 mkdirSync(plugins, { recursive: true });
 const install = () => {
   execFileSync(
-    "pwsh.exe",
+    "powershell.exe",
     [
       "-NoProfile",
       "-Command",
-      "Expand-Archive -LiteralPath $env:GLANCE_ZIP -DestinationPath $env:GLANCE_PLUGINS",
+      "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory($env:GLANCE_ZIP, $env:GLANCE_PLUGINS)",
     ],
     {
       env: {
@@ -136,6 +136,28 @@ try {
   );
   await until(async () => (await rows()) === "Alpha,Beta");
   console.log("reinstalled", version);
+  // Check the production bundle during the debounce window before disk indexing.
+  for (const body of [
+    "Shell PID is $$ here",
+    "format %%d here",
+    "    echo $$",
+    "> ```sh\n> echo $$\n> ```",
+    "1. item\n\n    ```sh\n    echo $$\n    ```",
+  ]) {
+    const note = ["# A", body, "# B", "text", "# C"].join("\n\n");
+    const line = note.split("\n").indexOf("text");
+    await run(
+      `app.workspace.activeLeaf.view.editor.setValue(${JSON.stringify(note)})`,
+    );
+    await wait(350);
+    assert.equal(await rows(), "A,B,C", body);
+    await run(
+      `app.workspace.activeLeaf.view.editor.replaceRange("!", {line:${line},ch:4})`,
+    );
+    await wait(300);
+    assert.equal(await rows(), "A,B,C", body);
+  }
+  console.log("editor regressions passed", 5);
 } finally {
   ws?.close();
   child.kill();

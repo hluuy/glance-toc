@@ -41,6 +41,59 @@ test("캐시 없이 주석과 블록 수식을 제외하고 줄 번호 보존", 
     ],
   );
 });
+for (const body of [
+  "Shell PID is $$ here",
+  "format %%d here",
+  "    echo $$",
+  "> ```sh\n> echo $$\n> ```",
+  "1. item\n\n    ```sh\n    echo $$\n    ```",
+]) {
+  test("편집 중 제목과 줄 번호 유지 / " + body.replaceAll("\n", " "), () => {
+    const n = body.split("\n").length;
+    const text = ["# A", body, "# B", "text!", "# C"].join("\n\n");
+    assert.deepEqual(
+      outline(text).map((h) => [h.label, h.line]),
+      [
+        ["A", 0],
+        ["B", n + 3],
+        ["C", n + 7],
+      ],
+    );
+  });
+}
+for (const marker of ["$$", "%%"]) {
+  test(marker + " 블록과 닫히지 않은 단독 구분자", () => {
+    const text = [
+      "# A",
+      marker,
+      "# hidden",
+      marker,
+      "# B",
+      marker,
+      "# hidden again",
+    ].join("\n");
+    assert.deepEqual(
+      outline(text).map((h) => [h.label, h.line]),
+      [
+        ["A", 0],
+        ["B", 4],
+      ],
+    );
+  });
+  test(marker + " 코드 속 기호는 본문의 기호와 짝지어지지 않음", () => {
+    const text = [
+      "# A",
+      "literal " + marker + " here",
+      "# B",
+      "    echo " + marker,
+      "# C",
+    ].join("\n\n");
+    assert.deepEqual(
+      outline(text).map((h) => h.label),
+      ["A", "B", "C"],
+    );
+  });
+}
 test("편집 중 중복 및 본문 범위 유지", () => {
   const doc = [
     "---",

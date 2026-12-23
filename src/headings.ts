@@ -38,44 +38,61 @@ export function plain(raw: string) {
     .trim();
 }
 
-// Preserve offsets for Lezer while hiding Obsidian-only block contents.
-function maskBlocks(lines: string[]) {
-  let block = "",
-    fence = "";
-  return lines.map((line) => {
-    if (fence) {
-      if (
-        line.trim().startsWith(fence) &&
-        [...line.trim()].every((c) => c === fence[0])
-      )
-        fence = "";
-      return line;
-    }
-    const opening = !block && /^ {0,3}(`{3,}|~{3,})/.exec(line);
-    if (opening) {
-      fence = opening[1];
-      return line;
-    }
-    let output = "",
-      start = 0;
-    const tokens = /\\.|(`+).*?\1|%%|\$\$/g;
-    for (const match of line.matchAll(tokens)) {
-      const token = match[0];
-      if (token !== "%%" && token !== "$$") continue;
-      if (!block) {
-        output += line.slice(start, match.index);
-        start = match.index;
-        block = token;
-      } else if (token === block) {
-        output += " ".repeat(match.index + 2 - start);
-        start = match.index + 2;
-        block = "";
+// Use Lezer's container-aware code ranges, including fences nested in lists
+// and quotes. Replace text in place so heading offsets still match the editor.
+function maskBlocks(source: string, tree: ReturnType<typeof parser.parse>) {
+  if (!source.includes("%%") && !source.includes("$$")) return source;
+  const code: { from: number; to: number }[] = [];
+  tree.iterate({
+    enter(node) {
+      if (["CodeBlock", "FencedCode", "InlineCode"].includes(node.name)) {
+        code.push({ from: node.from, to: node.to });
+        return false;
       }
-    }
-    return (
-      output + (block ? " ".repeat(line.length - start) : line.slice(start))
-    );
+    },
   });
+  const tokens: { at: number; marker: string; alone: boolean }[] = [];
+  let range = 0,
+    offset = 0;
+  for (const line of source.split("\n")) {
+    for (const match of line.matchAll(/\\.|%%|\$\$/g)) {
+      const marker = match[0];
+      if (marker.startsWith("\\")) continue;
+      const at = offset + match.index;
+      while (range < code.length && code[range].to <= at) range++;
+      if (range < code.length && code[range].from <= at) continue;
+      tokens.push({ at, marker, alone: line.trim() === marker });
+    }
+    offset += line.length + 1;
+  }
+  // Pair before masking. Only a standalone opener may consume the rest of
+  // the document. A literal in prose must not steal a later block opener.
+  const next = new Map<string, number>();
+  const closing: number[] = [];
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const { marker } = tokens[i];
+    closing[i] = next.get(marker) ?? -1;
+    next.set(marker, i);
+  }
+  let result = "",
+    start = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const { at, alone } = tokens[i];
+    const j = closing[i];
+    if (
+      !alone &&
+      (j < 0 ||
+        (tokens[j].alone && /\n\s*\n/.test(source.slice(at, tokens[j].at))))
+    )
+      continue;
+    const end = j < 0 ? source.length : tokens[j].at + 2;
+    result +=
+      source.slice(start, at) + source.slice(at, end).replace(/[^\n]/g, " ");
+    start = end;
+    if (j < 0) break;
+    i = j;
+  }
+  return result + source.slice(start);
 }
 
 // Only parse the editor snapshot when the disk cache is behind.
@@ -109,10 +126,13 @@ export function outline(
     }
     return found;
   }
-  const source = maskBlocks(lines.slice(start)).join("\n");
+  const original = lines.slice(start).join("\n");
+  const tree = parser.parse(original);
+  const source = maskBlocks(original, tree);
+  const document = source === original ? tree : parser.parse(source);
   let line = start,
     offset = 0;
-  for (let n = parser.parse(source).topNode.firstChild; n; n = n.nextSibling) {
+  for (let n = document.topNode.firstChild; n; n = n.nextSibling) {
     if (!/^(ATX|Setext)Heading[1-6]$/.test(n.name)) continue;
     while (offset + lines[line].length < n.from) {
       offset += lines[line].length + 1;

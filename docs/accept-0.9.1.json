@@ -63,10 +63,14 @@
   ],
   "one previewfalse": true,
   "reading": true,
-  "long": 0,
+  "scrollAttempts": [
+    371.010009765625
+  ],
   "scrollLine": 371.010009765625,
+  "long section viewport": true,
+  "long": 0,
   "long section": true,
-  "duplicateMs": 24.19999998807907,
+  "duplicateMs": 22.19999998807907,
   "T17 deadline": true,
   "duplicate": [
     2,
