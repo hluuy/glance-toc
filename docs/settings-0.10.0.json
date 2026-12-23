@@ -1,0 +1,115 @@
+[
+  {
+    "phase": "save",
+    "loaded": {
+      "side": "right",
+      "depth": 6,
+      "openDelay": 100,
+      "closeDelay": 200,
+      "themeAccent": true,
+      "color": "#7856d8",
+      "baseline": "pixels",
+      "pixels": 24,
+      "percent": 15,
+      "themeFont": true,
+      "fontSize": 13,
+      "spacing": 12,
+      "opacity": 100
+    },
+    "startup": true,
+    "startup outline": true,
+    "readStart": [
+      10,
+      3998,
+      "Probe.md",
+      "Probe.md",
+      10,
+      true
+    ],
+    "settings registered": true,
+    "saved": true,
+    "live": [
+      6,
+      32,
+      0,
+      144.8
+    ],
+    "live placement": true,
+    "live depth": true,
+    "live accent": true,
+    "live panel": [
+      "16px",
+      "42.4px",
+      "295.385px",
+      "color(srgb 0.109804 0.109804 0.109804 / 0.8)"
+    ],
+    "live panel style": true,
+    "live y": 144.9499969482422,
+    "live alignment": true,
+    "reading": [
+      6,
+      32,
+      0,
+      144.8
+    ],
+    "reading placement": true,
+    "reading depth": true,
+    "reading accent": true,
+    "reading panel": [
+      "16px",
+      "42.4px",
+      "295.385px",
+      "color(srgb 0.109804 0.109804 0.109804 / 0.8)"
+    ],
+    "reading panel style": true,
+    "reading y": 144.85000610351562,
+    "reading alignment": true,
+    "open waits": true,
+    "opens": true,
+    "close waits": true,
+    "closes": true,
+    "source inherits": true,
+    "pixel alignment": true
+  },
+  {
+    "phase": "restore",
+    "loaded": {
+      "side": "left",
+      "depth": 2,
+      "openDelay": 300,
+      "closeDelay": 400,
+      "themeAccent": false,
+      "color": "#138477",
+      "baseline": "percent",
+      "pixels": 58,
+      "percent": 20,
+      "themeFont": false,
+      "fontSize": 16,
+      "spacing": 20,
+      "opacity": 80
+    },
+    "startup": true,
+    "startup outline": true,
+    "reset": true
+  },
+  {
+    "phase": "verify",
+    "loaded": {
+      "side": "right",
+      "depth": 6,
+      "openDelay": 100,
+      "closeDelay": 200,
+      "themeAccent": true,
+      "color": "#7856d8",
+      "baseline": "pixels",
+      "pixels": 24,
+      "percent": 15,
+      "themeFont": true,
+      "fontSize": 13,
+      "spacing": 12,
+      "opacity": 100
+    },
+    "startup": true,
+    "startup outline": true
+  }
+]

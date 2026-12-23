@@ -2,6 +2,11 @@
 
 All notable changes to **Glance TOC** are documented in this file.
 
+## [0.10.0] - Unreleased
+
+- Added settings for the outline panel's font size, heading spacing and background opacity.
+- Scaled the panel width with its font size.
+
 ## [0.9.1] - Unreleased
 
 - Fixed Reading View jumps and tracking after edits, external updates and renames.

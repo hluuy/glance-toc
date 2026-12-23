@@ -471,10 +471,17 @@ export class Toc extends Component {
       !this.settings.themeAccent &&
         needsEdge(
           this.settings.color,
-          this.win.getComputedStyle(this.panel).backgroundColor,
+          // The panel can be translucent. This label shares its opaque color.
+          this.win.getComputedStyle(this.fullTitle).backgroundColor,
         ),
     );
+    root.toggleClass("is-translucent", this.settings.opacity < 100);
     root.setCssProps({
+      "--glance-font": this.settings.themeFont
+        ? "var(--font-ui-small)"
+        : this.settings.fontSize + "px",
+      "--glance-spacing": this.settings.spacing + "px",
+      "--glance-opacity": this.settings.opacity + "%",
       "--glance-accent": this.settings.themeAccent
         ? "var(--interactive-accent)"
         : this.settings.color,

@@ -20,7 +20,8 @@ export class GlanceSettingsTab extends PluginSettingTab {
     const save = this.glance.configure({
       [key]: key === "depth" ? Number(value) : value,
     });
-    if (key === "themeAccent" || key === "baseline") this.refreshDomState();
+    if (["themeAccent", "themeFont", "baseline"].includes(key))
+      this.refreshDomState();
     await save;
   }
   async reset() {
@@ -30,11 +31,13 @@ export class GlanceSettingsTab extends PluginSettingTab {
   getSettingDefinitions(): SettingDefinitionItem<keyof Preferences>[] {
     const slider = (
       name: string,
-      key: "openDelay" | "closeDelay" | "pixels" | "percent",
+      key: Exclude<keyof typeof limits, "depth">,
       unit: string,
       visible?: () => boolean,
+      desc?: string,
     ): SettingDefinition<keyof Preferences> => ({
       name,
+      desc,
       visible,
       control: {
         key,
@@ -84,6 +87,25 @@ export class GlanceSettingsTab extends PluginSettingTab {
             visible: () => !this.glance.preferences.themeAccent,
             control: { type: "color", key: "color" },
           },
+        ],
+      },
+      {
+        type: "group",
+        heading: ui.panel,
+        items: [
+          {
+            name: ui.font,
+            desc: ui.fontHint,
+            control: { type: "toggle", key: "themeFont" },
+          },
+          slider(
+            ui.fontSize,
+            "fontSize",
+            "px",
+            () => !this.glance.preferences.themeFont,
+          ),
+          slider(ui.spacing, "spacing", "px"),
+          slider(ui.opacity, "opacity", "%", undefined, ui.opacityHint),
         ],
       },
       {

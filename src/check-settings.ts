@@ -12,6 +12,10 @@ const custom: Preferences = {
   baseline: "percent",
   percent: 20,
   pixels: 58,
+  themeFont: false,
+  fontSize: 16,
+  spacing: 20,
+  opacity: 80,
 };
 export async function checkSettings(
   plugin: Glance,
@@ -80,7 +84,7 @@ export async function checkSettings(
       .getSettingDefinitions()
       .flatMap((group) => ("items" in group ? (group.items ?? []) : []));
     const controls = defs.filter((item) => "control" in item && item.control);
-    check("settings registered", controls.length === 9);
+    check("settings registered", controls.length === 13);
     for (const [key, value] of Object.entries(custom)) {
       await tab.setControlValue(key, key === "depth" ? String(value) : value);
     }
@@ -111,6 +115,20 @@ export async function checkSettings(
       check(
         name + " accent",
         pane.root.style.getPropertyValue("--glance-accent") === custom.color,
+      );
+      const panel = win.getComputedStyle(pane.panel);
+      const row = win.getComputedStyle(pane.rows[0]);
+      report[name + " panel"] = [
+        row.fontSize,
+        row.height,
+        panel.maxWidth,
+        panel.backgroundColor,
+      ];
+      check(
+        name + " panel style",
+        row.fontSize === "16px" &&
+          Math.abs(parseFloat(row.height) - 42.4) < 0.1 &&
+          /\/ 0\.8\)$/.test(panel.backgroundColor),
       );
       pane.jump(2);
       await wait(400);

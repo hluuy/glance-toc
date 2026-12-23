@@ -67,6 +67,9 @@ Configure Glance TOC in **Settings → Glance TOC**. Changes apply immediately a
 | **Bar position** | Right | Right, Left |
 | **Heading depth** | H1–H6 | H1 only up to H1–H6 |
 | **Use theme accent color** | On | Toggle off to pick a custom hex accent color |
+| **Use theme font size** | On | Toggle off to pick 11–20 px. The panel width scales with the font size |
+| **Heading spacing** | 12 px | 4–24 px (2 px steps) |
+| **Background opacity** | 100% | 50–100% (5% steps) |
 | **Open delay** | 100 ms | 0–1,000 ms (25 ms steps) |
 | **Close delay** | 200 ms | 0–1,000 ms (25 ms steps) |
 | **Tracking method** | Fixed distance (24 px) | Fixed distance (0–200 px) or percentage of view height (0–50%, starts at 15%) |
@@ -99,7 +102,7 @@ npm run build
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
-- [v0.9.1 Validation Report (Korean)](docs/validation-0.9.1.md)
+- [v0.10.0 Validation Report (Korean)](docs/validation-0.10.0.md)
 - [Product Specification (v3, Korean)](Glance-TOC-Spec_v3.md)
 
 ## License

@@ -1,0 +1,216 @@
+{
+  "mounted": true,
+  "labels": [
+    "개요",
+    "이미지",
+    "개요",
+    "부모",
+    "자식",
+    "손자",
+    "레벨4",
+    "레벨5",
+    "레벨6",
+    "마지막"
+  ],
+  "width": 32,
+  "headings": true,
+  "rect": [
+    981.7999877929688,
+    1013.7999877929688,
+    362,
+    442,
+    1025.6000366210938
+  ],
+  "rail in editor": true,
+  "T16 drag": true,
+  "overlay ignored": true,
+  "T01 short": true,
+  "T01 open": true,
+  "tooltip": [],
+  "panel accessible name": true,
+  "short title silent": true,
+  "T02 return": true,
+  "T02 closed": true,
+  "T03 intro": true,
+  "mid": 0,
+  "T03 middle": true,
+  "rail reuse": true,
+  "active style": true,
+  "end": [
+    9,
+    -0.19921875,
+    0
+  ],
+  "T03 end": true,
+  "y": 24.062301635742188,
+  "T04 duplicate": true,
+  "T04 suppression": true,
+  "T10 keyboard override": true,
+  "T04 last": true,
+  "sourcetrue": [
+    1,
+    10,
+    32,
+    false
+  ],
+  "one sourcetrue": true,
+  "Source Mode": true,
+  "previewfalse": [
+    1,
+    10,
+    32,
+    false
+  ],
+  "one previewfalse": true,
+  "reading": true,
+  "scrollAttempts": [
+    371.010009765625
+  ],
+  "scrollLine": 371.010009765625,
+  "long section viewport": true,
+  "long": 0,
+  "long section": true,
+  "duplicateMs": 23.599999994039536,
+  "T17 deadline": true,
+  "duplicate": [
+    2,
+    2,
+    607.8418287888072
+  ],
+  "T17 duplicate": true,
+  "T09 image": true,
+  "fold control": true,
+  "fold": [
+    3,
+    3
+  ],
+  "T09 parent": true,
+  "T17 cancel": true,
+  "T17 timeout": true,
+  "split": [
+    2,
+    true,
+    true
+  ],
+  "T06 split": true,
+  "sourcefalse": [
+    1,
+    10,
+    32,
+    true
+  ],
+  "one sourcefalse": true,
+  "focusStart": [
+    true,
+    8,
+    true,
+    "glance-row"
+  ],
+  "T10 focus": true,
+  "T10 up": true,
+  "T10 down": true,
+  "T10 single tab stop": true,
+  "T18 retained": true,
+  "T10 escape": true,
+  "T18 released": true,
+  "T10 home": true,
+  "T10 end": true,
+  "T10 enter": true,
+  "leaveStart": [
+    true,
+    false,
+    true,
+    false
+  ],
+  "leaveEnd": [
+    false,
+    true
+  ],
+  "T10 leave": true,
+  "edit # 하나\n## 둘\n```\n# 가짜\n```": [
+    "하나",
+    "둘"
+  ],
+  "T05 add": true,
+  "T19 two": true,
+  "T07 gap 32": true,
+  "T07 gap 31": true,
+  "T07 gap 20": true,
+  "T07 gap 19": true,
+  "T19 narrow": true,
+  "T07 restored": true,
+  "edit # 접근성 검사를 위한 긴 제목 접근성 검사를 위한 긴 제목 접근성 검사를 위한 긴 제목 접근성 검사를 위한 긴 제목 접근성 검사를 위한 긴 제목\n## 짧은 제목": [
+    "접근성 검사를 위한 긴 제목 접근성 검사를 위한 긴 제목 접근성 검사를 위한 긴 제목 접근성 검사를 위한 긴 제목 접근성 검사를 위한 긴 제목",
+    "짧은 제목"
+  ],
+  "long hover title": true,
+  "T10 full title": true,
+  "T10 title cleared": true,
+  "edit # 하나\n## 수정": [
+    "하나",
+    "수정"
+  ],
+  "T05 rename": true,
+  "edit # 하나": [
+    "하나"
+  ],
+  "T05 delete": true,
+  "T19 one": true,
+  "edit 문단": [],
+  "T05 empty": true,
+  "T19 empty": true,
+  "edit # [[2026-여행|여행]] **계획** `v1`\n\n> ## 인용\n\n> [!note]\n> # 콜아웃\n\n- # 목록\n\n## <b>문자</b>": [
+    "여행 계획 v1",
+    "<b>문자</b>"
+  ],
+  "T15 safe": true,
+  "edit # 복귀": [
+    "복귀"
+  ],
+  "restored": true,
+  "mode preview": true,
+  "mode source": true,
+  "T13 cycles": 20,
+  "pop": [
+    2,
+    true,
+    false
+  ],
+  "T14 popout": true,
+  "T14 close": true,
+  "T14 focus after close": true,
+  "T12 component cycles": 10,
+  "initial blocks": true,
+  "uncached blocks": true,
+  "editing blocks": true,
+  "editor external scroll": true,
+  "edited lines": true,
+  "edited jump 2": true,
+  "edited track 2": true,
+  "edited jump 0": true,
+  "edited track 0": true,
+  "edited jump 3": true,
+  "edited track 3": true,
+  "edited jump 1": true,
+  "edited track 1": true,
+  "external lines": true,
+  "external jump 2": true,
+  "external track 2": true,
+  "external jump 0": true,
+  "external track 0": true,
+  "external jump 3": true,
+  "external track 3": true,
+  "external jump 1": true,
+  "external track 1": true,
+  "renamed lines": true,
+  "renamed jump 2": true,
+  "renamed track 2": true,
+  "renamed jump 0": true,
+  "renamed track 0": true,
+  "renamed jump 3": true,
+  "renamed track 3": true,
+  "renamed jump 1": true,
+  "renamed track 1": true,
+  "reading selection": true,
+  "reading external scroll": true
+}
