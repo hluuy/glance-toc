@@ -1,0 +1,9 @@
+{
+  "id": "glance-toc",
+  "name": "Glance TOC",
+  "version": "0.0.1",
+  "minAppVersion": "1.16.0",
+  "description": "Measure heading positions in an isolated test vault.",
+  "author": "Glance TOC contributors",
+  "isDesktopOnly": true
+}

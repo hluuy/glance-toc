@@ -1,0 +1,130 @@
+import {
+  mkdirSync,
+  writeFileSync,
+  copyFileSync,
+  existsSync,
+  readFileSync,
+  mkdtempSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
+import { spawn } from "node:child_process";
+import { setTimeout as wait } from "node:timers/promises";
+import Launcher from "obsidian-launcher";
+import assert from "node:assert/strict";
+const exe =
+  process.env.OBSIDIAN_EXE ||
+  join(process.env.LOCALAPPDATA, "Programs", "Obsidian", "Obsidian.exe");
+mkdirSync(".lab", { recursive: true });
+const root = mkdtempSync(resolve(".lab/run-"));
+const vault = join(root, "GlanceLab");
+const config = join(vault, ".obsidian"),
+  plugin = join(config, "plugins", "glance-toc");
+mkdirSync(plugin, { recursive: true });
+writeFileSync(join(vault, "GlanceLabFixture.md"), "Glance TOC test fixture");
+const json = (file, obj) => writeFileSync(file, JSON.stringify(obj));
+
+const update = join(process.env.APPDATA, "obsidian", "obsidian-1.16.2.asar");
+const profile = await new Launcher().setupConfigDir({
+  vault,
+  appVersion: "1.16.2",
+  installerVersion: "1.15.1",
+  appPath: update,
+});
+json(join(config, "community-plugins.json"), ["glance-toc"]);
+json(join(config, "app.json"), { readableLineLength: true, foldHeading: true });
+for (const f of ["main.js", "manifest.json", "styles.css"])
+  copyFileSync(f === "main.js" ? ".lab/main.js" : f, join(plugin, f));
+const paragraphs = (n) =>
+  Array.from({ length: n }, (_, i) => "문단 " + i + "\n").join("\n");
+writeFileSync(
+  join(vault, "Probe.md"),
+  [
+    paragraphs(60),
+    "# 개요",
+    paragraphs(240),
+    "## 이미지",
+    "![[delay.svg]]",
+    "## 개요",
+    paragraphs(80),
+    "# 부모",
+    "## 자식",
+    "### 손자",
+    "#### 레벨4",
+    "##### 레벨5",
+    "###### 레벨6",
+    paragraphs(80),
+    "```",
+    "## 가짜",
+    "```",
+    "| A | B |\n|---|---|\n| " + "W".repeat(250) + " | B |",
+    "~~~\n" + "W".repeat(250) + "\n~~~",
+    "![[delay.svg|1800]]",
+    "# 마지막",
+  ].join("\n\n"),
+);
+writeFileSync(
+  join(vault, "delay.svg"),
+  '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="260"><rect width="500" height="260" fill="teal"/></svg>',
+);
+console.log(root);
+const child = spawn(
+  exe,
+  ["--user-data-dir=" + profile, "--disable-background-networking"],
+  {
+    windowsHide: true,
+    env: { ...process.env, APPDATA: root },
+    stdio: "ignore",
+  },
+);
+const report = join(vault, "result.json");
+try {
+  for (let i = 0; i < 90; i++) {
+    await wait(500);
+    if (existsSync(report)) {
+      const raw = readFileSync(report, "utf8");
+      if (!raw.trim().endsWith("}")) {
+        if (i === 89) throw Error("Incomplete report");
+        continue;
+      }
+      const data = JSON.parse(raw);
+      console.log(JSON.stringify(data));
+      assert(!data.error, data.error);
+      assert.equal(data.lines.length, 10);
+      assert.equal(data.duplicate.status, "visible");
+      assert.equal(data.duplicate.adjustments, 1);
+      assert.equal(data.long.headings.length, 0);
+      assert.equal(data.long.index, 0);
+      assert(data.image.height > 0);
+      assert.notEqual(data.image.before.scroll, data.image.after.scroll);
+      assert(
+        data.after.headings.some(
+          ([line, y]) => line === data.lines[2] && Math.abs(y - 24) < 2,
+        ),
+      );
+      assert.equal(data.live.source, false);
+      assert.equal(data.source.source, true);
+      assert.equal(data.child.status, "ancestor");
+      assert.equal(data.failure.status, "timeout");
+      assert(data.failure.ms >= 1000 && data.failure.ms < 1100);
+      for (const mode of [data.live, data.source]) {
+        assert(
+          mode.samples.every(
+            (s) => s.cursor === 0 && s.index === (s.y <= 24 ? 2 : 1),
+          ),
+        );
+        assert.equal(mode.margin.hit, mode.endMargin.hit);
+      }
+      for (const pane of [data.split, data.pop]) {
+        assert.equal(pane.before[0], pane.after[0]);
+        assert.notEqual(pane.before[1], pane.after[1]);
+      }
+      assert(data.pop.distinct && data.pop.owner && data.pop.migrations === 1);
+      copyFileSync(report, ".lab/latest.json");
+      break;
+    }
+    if (child.exitCode !== null || i === 89)
+      throw Error("No probe report. Exit " + child.exitCode);
+  }
+} finally {
+  if (child.exitCode === null) child.kill();
+}
