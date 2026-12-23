@@ -76,8 +76,8 @@ If a custom accent color has low contrast against the panel background, Glance T
 
 ## Compatibility & Known Limitations
 
-- **Desktop only** (`isDesktopOnly: true`): Requires Obsidian **1.16.0** or later.
-- **Verified environments**: Windows with Obsidian 1.16.2 across Default, Minimal 9.1.4, and AnuPpuccin 1.6.1 themes in both light and dark modes. macOS hardware verification is planned prior to v1.0.0.
+- **Desktop only** (`isDesktopOnly: true`): Requires Obsidian **1.16.2** or later.
+- **Verified environments**: Windows with Obsidian 1.16.2 across Default, Minimal 9.1.4, and AnuPpuccin 1.6.1 themes in both light and dark modes. Testing on macOS hardware is still pending.
 - **Reading View folded sections**: If a target heading is inside a collapsed section in Reading View, Glance TOC jumps to the nearest visible parent heading and shows a notice. If delayed rendering prevents locating the heading within 1 second, the jump cancels cleanly without false highlighting.
 
 ## Development
@@ -99,7 +99,7 @@ npm run build
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
-- [v0.9.0 Validation Report (Korean)](docs/validation-0.9.0.md)
+- [v0.9.1 Validation Report (Korean)](docs/validation-0.9.1.md)
 - [Product Specification (v3, Korean)](Glance-TOC-Spec_v3.md)
 
 ## License

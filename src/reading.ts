@@ -1,9 +1,15 @@
 import { ui } from "./locale.ts";
-import { MarkdownView, Notice } from "obsidian";
+import {
+  MarkdownView,
+  Notice,
+  type MarkdownPostProcessorContext,
+  type TFile,
+} from "obsidian";
 import { preceding } from "./measure.ts";
 import type { Heading } from "./headings.ts";
 
-export type Sections = WeakMap<HTMLElement, { path: string; line: number }>;
+type Source = { file: TFile; ctx: MarkdownPostProcessorContext };
+export type Sections = WeakMap<HTMLElement, Source>;
 export function parents(headings: Heading[]) {
   const stack: number[] = [];
   return headings.map((h, i) => {
@@ -32,6 +38,15 @@ export class Reading {
   ) {
     this.win = scroll.win;
   }
+  private positions = new WeakMap<
+    HTMLElement,
+    { source: Source; line: number }
+  >();
+  // Preview reuses section elements across edits and virtual scrolling.
+  resetPositions() {
+    this.positions = new WeakMap();
+    this.invalidate();
+  }
   invalidate() {
     this.stale = true;
   }
@@ -51,11 +66,18 @@ export class Reading {
       for (const child of container.children) {
         const el = child as HTMLElement;
         const source = this.sections.get(el);
-        if (!source || source.path !== this.view.file?.path) continue;
+        if (!source || source.file !== this.view.file) continue;
+        let position = this.positions.get(el);
+        if (position?.source !== source) {
+          const info = source.ctx.getSectionInfo(el);
+          if (!info) continue;
+          position = { source, line: info.lineStart };
+          this.positions.set(el, position);
+        }
         const heading = el.querySelector<HTMLElement>(
           ":scope > :is(h1,h2,h3,h4,h5,h6)",
         );
-        this.blocks.push({ el, line: source.line, heading });
+        this.blocks.push({ el, line: position.line, heading });
       }
     return this.blocks;
   }

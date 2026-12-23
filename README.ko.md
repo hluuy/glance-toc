@@ -74,8 +74,8 @@ Obsidian 데스크톱의 본문 옆 막대에 마우스를 올리면 현재 노�
 
 ## 호환성 및 알려진 제한 사항
 
-- **데스크톱 전용** (`isDesktopOnly: true`): Obsidian **1.16.0** 이상이 필요합니다.
-- **검증된 환경**: Windows, Obsidian 1.16.2에서 기본 테마, Minimal 9.1.4, AnuPpuccin 1.6.1의 밝은·어두운 모드 조합을 검증했습니다. macOS 실기기 검증은 v1.0.0 출시 전 진행 예정입니다.
+- **데스크톱 전용** (`isDesktopOnly: true`): Obsidian **1.16.2** 이상이 필요합니다.
+- **검증된 환경**: Windows, Obsidian 1.16.2에서 기본 테마, Minimal 9.1.4, AnuPpuccin 1.6.1의 밝은·어두운 모드 조합을 검증했습니다. macOS 실기기에서는 아직 검증하지 않았습니다.
 - **읽기 모드 접힌 섹션**: 대상 제목이 접힌 섹션 안에 있으면 확인 가능한 가장 가까운 상위 제목으로 이동하고 안내를 표시합니다. 지연 렌더링으로 1초 내에 위치를 확인하지 못하면 이동을 중단하고 안내합니다.
 
 ## 개발 및 검사
@@ -97,7 +97,7 @@ npm.cmd run build
 ## 관련 문서
 
 - [변경 이력 (CHANGELOG)](CHANGELOG.md)
-- [v0.9.0 검증 기록](docs/validation-0.9.0.md)
+- [v0.9.1 검증 기록](docs/validation-0.9.1.md)
 - [제품 명세서 v3](Glance-TOC-Spec_v3.md)
 - [강조 방식 비교](docs/focus-comparison.html)
 

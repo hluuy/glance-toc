@@ -2,11 +2,17 @@ import type Glance from "./main.ts";
 import { apiVersion } from "obsidian";
 
 export async function performanceRun(plugin: Glance) {
+  return {
+    live: await measureMode(plugin, "source"),
+    reading: await measureMode(plugin, "preview"),
+  };
+}
+async function measureMode(plugin: Glance, mode: string) {
   const leaf = plugin.app.workspace.getLeaf(false);
   await leaf.setViewState({
     type: "markdown",
     active: true,
-    state: { file: "Long.md", mode: "source", source: false },
+    state: { file: "Long.md", mode, source: false },
   });
   const win = leaf.view.containerEl.ownerDocument.defaultView!;
   const wait = (ms: number) =>
@@ -14,12 +20,15 @@ export async function performanceRun(plugin: Glance) {
   await wait(1200);
   const toc = plugin.current!;
   const { scroll, rail } = toc;
-  if (toc.rows.length !== 500 || !toc.live)
+  if (toc.rows.length !== 500 || (mode === "source" ? !toc.live : !toc.reading))
     throw Error("Long fixture not ready");
   const fades = () =>
     [rail.firstElementChild, rail.lastElementChild].map((el) =>
       el?.classList.contains("is-faded"),
     );
+  // Mode switches may restore the previous run's end position.
+  scroll.scrollTop = 0;
+  await wait(500);
   const intro = fades();
   scroll.scrollTop = scroll.scrollHeight / 2;
   await wait(500);
@@ -77,7 +86,7 @@ export async function performanceRun(plugin: Glance) {
     platform: win.navigator.platform,
     cores: win.navigator.hardwareConcurrency,
     theme: "default",
-    mode: "Live Preview",
+    mode: toc.live ? "Live Preview" : "Reading",
     duration,
     headings: toc.rows.length,
     bodyLines: 10000,

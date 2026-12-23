@@ -4,6 +4,7 @@ import { MarkdownView } from "obsidian";
 import { performanceRun } from "./performance.ts";
 import { checkSettings } from "./check-settings.ts";
 import { measure } from "./measure.ts";
+import { checkRegressions } from "./check-regressions.ts";
 import { checkTheme } from "./check-theme.ts";
 export default class Acceptance extends Glance {
   private testing = false;
@@ -285,6 +286,7 @@ export default class Acceptance extends Glance {
         view.previewMode.applyScroll(371);
         await wait(400);
         report.long = read.active;
+        report.scrollLine = view.previewMode.getScroll();
         check("long section", read.active === 0);
         const started = win.performance.now();
         read.jump(2);
@@ -615,6 +617,7 @@ export default class Acceptance extends Glance {
             throw Error("T12 reload " + i);
         }
         report["T12 component cycles"] = 10;
+        await checkRegressions(this, check, wait);
       } catch (e) {
         report.error = String(e);
       }

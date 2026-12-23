@@ -15,7 +15,7 @@ const accept = process.argv.includes("--accept");
 const perf = process.argv.includes("--perf");
 const settings = process.argv.includes("--settings");
 const themes = process.argv.includes("--themes");
-const attempts = perf ? 180 : 120;
+const attempts = perf ? 220 : 180;
 const exe =
   process.env.OBSIDIAN_EXE ||
   join(process.env.LOCALAPPDATA, "Programs", "Obsidian", "Obsidian.exe");
@@ -171,8 +171,19 @@ for (const phase of themes
           break;
         }
         if (accept) {
-          if (perf) assert(data.performance);
-          else assert(data["T05 empty"]);
+          if (perf) {
+            for (const result of [
+              data.performance.live,
+              data.performance.reading,
+            ]) {
+              assert(
+                result.samples > 0 &&
+                  result.p95 <= 4 &&
+                  result.active === 499 &&
+                  result.rebuilds === 0,
+              );
+            }
+          } else assert(data["T05 empty"]);
           copyFileSync(report, perf ? ".lab/perf.json" : ".lab/accept.json");
           break;
         }

@@ -2,6 +2,14 @@
 
 All notable changes to **Glance TOC** are documented in this file.
 
+## [0.9.1] - Unreleased
+
+- Fixed Reading View jumps and tracking after edits, external updates and renames.
+- Excluded comments and display math from the temporary outline and improved heading text formatting.
+- Resumed position tracking after programmatic scrolling once jump corrections settle.
+- Raised the minimum Obsidian version to 1.16.2 and limited artifact attestation to public repositories.
+- Added regression checks, a Reading View benchmark and a packaged installation smoke test.
+
 ## [0.9.0] - 2026-12-23
 
 Release candidate prepared for Obsidian Community Plugins submission.

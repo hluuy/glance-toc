@@ -41,9 +41,8 @@ export default class Glance extends Plugin {
     const w = this.app.workspace;
     const sections: Sections = new WeakMap();
     this.registerMarkdownPostProcessor((el, ctx) => {
-      const info = ctx.getSectionInfo(el);
-      if (info)
-        sections.set(el, { path: ctx.sourcePath, line: info.lineStart });
+      const file = this.app.vault.getFileByPath(ctx.sourcePath);
+      if (file) sections.set(el, { file, ctx });
     });
     let scheduled = false;
     const schedule = () => {

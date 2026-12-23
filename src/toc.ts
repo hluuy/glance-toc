@@ -53,6 +53,18 @@ export class Toc extends Component {
   inside = false;
   locked = false;
   dirty = false;
+  private anchor?: { top: number; height: number };
+  private settle = 0;
+  private rememberPosition() {
+    this.win.clearTimeout(this.settle);
+    this.settle = this.win.setTimeout(() => {
+      if (this.selected >= 0)
+        this.anchor = {
+          top: this.scroll.scrollTop,
+          height: this.scroll.scrollHeight,
+        };
+    }, 250);
+  }
   inputAt = -Infinity;
   inputTop = 0;
   drag = false;
@@ -118,14 +130,44 @@ export class Toc extends Component {
     });
     this.fullTitle.hidden = true;
     this.register(() => this.root.remove());
+    // A pane can start before indexing. Only adopt a late cache for matching text.
+    const initialFile = this.file;
+    if (initialFile && !view.app.metadataCache.getFileCache(initialFile)) {
+      let disposed = false;
+      this.register(() => {
+        disposed = true;
+      });
+      const ready = view.app.metadataCache.on("resolved", () => {
+        const cache = view.app.metadataCache.getFileCache(initialFile);
+        if (!cache) return;
+        view.app.metadataCache.offref(ready);
+        void view.app.vault
+          .cachedRead(initialFile)
+          .then((data) => {
+            if (
+              !disposed &&
+              this.file === view.file &&
+              data.replace(/\r\n/g, "\n") === this.text() &&
+              cache === view.app.metadataCache.getFileCache(initialFile)
+            )
+              this.rebuild(cache);
+          })
+          .catch(() => {
+            /* File removed while indexing. */
+          });
+      });
+      this.registerEvent(ready);
+    }
+    let pending: { text: string; cache: CachedMetadata } | undefined;
     this.registerEvent(
       view.app.metadataCache.on("changed", (file, data, cache) => {
-        if (
-          file !== this.file ||
-          file !== view.file ||
-          data.replace(/\r\n/g, "\n") !== this.text()
-        )
+        if (file !== this.file || file !== view.file) return;
+        const text = data.replace(/\r\n/g, "\n");
+        pending = undefined;
+        if (text !== this.text()) {
+          if (this.reading) pending = { text, cache };
           return;
+        }
         this.rebuild(cache);
       }),
     );
@@ -138,6 +180,13 @@ export class Toc extends Component {
           scroll.scrollTop !== this.inputTop
         )
           this.cancelJump();
+        else if (this.anchor) {
+          const delta = scroll.scrollTop - this.anchor.top;
+          const growth = scroll.scrollHeight - this.anchor.height;
+          if (Math.abs(delta) > 2 && Math.abs(delta - growth) > 2)
+            this.cancelJump();
+          else if (growth) this.rememberPosition();
+        }
         this.track();
       },
       { passive: true },
@@ -281,7 +330,11 @@ export class Toc extends Component {
       // A new reading pane can mount before previewMode receives its text.
       let awaitingContent = !view.previewMode.get();
       const observer = new this.win.MutationObserver(() => {
-        if (awaitingContent && view.previewMode.get()) {
+        if (pending && pending.text === this.text()) {
+          awaitingContent = false;
+          this.rebuild(pending.cache);
+          pending = undefined;
+        } else if (awaitingContent && view.previewMode.get()) {
           awaitingContent = false;
           this.rebuild(
             view.file && view.app.metadataCache.getFileCache(view.file),
@@ -311,6 +364,7 @@ export class Toc extends Component {
     this.register(() => resize.disconnect());
     this.register(() => {
       this.clearTimer();
+      this.win.clearTimeout(this.settle);
       this.win.clearTimeout(this.refresh);
       this.win.cancelAnimationFrame(this.frame);
       this.win.cancelAnimationFrame(this.correction);
@@ -348,6 +402,7 @@ export class Toc extends Component {
     if (this.file !== this.view.file) return;
     this.win.clearTimeout(this.refresh);
     this.dirty = false;
+    this.reading?.resetPositions();
     this.allHeadings = outline(this.text(), cache);
     this.filterHeadings();
   }
@@ -555,6 +610,8 @@ export class Toc extends Component {
     this.clearTimer();
   }
   cancelJump() {
+    this.anchor = undefined;
+    this.win.clearTimeout(this.settle);
     this.reading?.cancel();
     this.selected = -1;
     this.win.cancelAnimationFrame(this.correction);
@@ -573,6 +630,7 @@ export class Toc extends Component {
     if (!cm) {
       this.reading?.go(i, this.lines, this.parent, this.offset, (actual) => {
         this.selected = actual;
+        if (actual >= 0) this.rememberPosition();
         this.track();
       });
       return;
@@ -598,6 +656,7 @@ export class Toc extends Component {
         cm.lineBlockAt(pos).top -
         scroll.getBoundingClientRect().top -
         this.offset;
+      this.rememberPosition();
       this.track();
     });
   }

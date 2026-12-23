@@ -35,6 +35,7 @@ jobs:
           npm test
           npm run build
       - name: Generate artifact attestation
+        if: github.event.repository.private == false
         uses: actions/attest@v4
         with:
           subject-path: |
