@@ -62,6 +62,10 @@ Configure Glance TOC in **Settings → Glance TOC**. Changes apply immediately a
 
 ![Glance TOC settings](docs/assets/settings-dark.png)
 
+The panel can match your setup. This example uses a custom accent color, larger text, tighter spacing and a translucent background:
+
+![Glance TOC with a custom accent color, larger text and a translucent panel](docs/assets/preview-custom.png)
+
 | Setting | Default | Options |
 | --- | --- | --- |
 | **Bar position** | Right | Right, Left |
