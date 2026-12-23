@@ -4,6 +4,12 @@
 
 Obsidian 데스크톱의 본문 옆 막대에 마우스를 올리면 현재 노트의 목차가 열리는 가벼운 Notion 스타일 플로팅 목차 플러그인입니다. 사이드바를 열거나 본문 너비를 바꾸지 않고도 현재 읽는 위치를 파악하고 원하는 제목으로 바로 이동할 수 있습니다.
 
+![Glance TOC 동작 예시](docs/assets/demo.gif)
+
+| 다크 모드 | 라이트 모드 |
+| :---: | :---: |
+| ![다크 모드 화면](docs/assets/preview-dark.png) | ![라이트 모드 화면](docs/assets/preview-light.png) |
+
 ## 주요 기능
 
 - **커서와 독립적인 위치 추적**: 커서 위치가 아니라 현재 스크롤 위치를 기준으로 읽고 있는 제목을 실시간 강조합니다(프레임당 1회 갱신).
@@ -53,6 +59,8 @@ Obsidian 데스크톱의 본문 옆 막대에 마우스를 올리면 현재 노�
 
 **설정 → Glance TOC**에서 변경하면 같은 보관함의 열린 창에 즉시 반영되며, 플러그인 폴더의 `data.json`에 저장됩니다.
 
+![Glance TOC 설정 화면](docs/assets/settings-dark.png)
+
 | 항목 | 기본값 | 선택 범위 |
 | --- | --- | --- |
 | **막대 위치** | 오른쪽 | 왼쪽 또는 오른쪽 |
@@ -89,8 +97,8 @@ npm.cmd run build
 ## 관련 문서
 
 - [변경 이력 (CHANGELOG)](CHANGELOG.md)
+- [v0.9.0 검증 기록](docs/validation-0.9.0.md)
 - [제품 명세서 v3](Glance-TOC-Spec_v3.md)
-- [v0.5.0 검증 기록](docs/validation-0.5.0.md)
 - [강조 방식 비교](docs/focus-comparison.html)
 
 ## 라이선스

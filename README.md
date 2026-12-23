@@ -4,6 +4,12 @@
 
 A lightweight, Notion-style floating table of contents for **Obsidian Desktop**. Glance at the edge of your note to see where you are, hover to inspect surrounding headings, and click to jump—without opening the sidebar or changing your note width.
 
+![Glance TOC demo](docs/assets/demo.gif)
+
+| Dark mode | Light mode |
+| :---: | :---: |
+| ![Glance TOC in dark mode](docs/assets/preview-dark.png) | ![Glance TOC in light mode](docs/assets/preview-light.png) |
+
 ## Features
 
 - **Cursor-independent reading tracker**: Highlights the active heading based on scroll position rather than cursor placement, updating once per animation frame.
@@ -54,6 +60,8 @@ The currently read heading is marked with bold text and a 3×14 px vertical acce
 
 Configure Glance TOC in **Settings → Glance TOC**. Changes apply immediately across all open panes in the vault and are saved to `.obsidian/plugins/glance-toc/data.json`.
 
+![Glance TOC settings](docs/assets/settings-dark.png)
+
 | Setting | Default | Options |
 | --- | --- | --- |
 | **Bar position** | Right | Right, Left |
@@ -91,8 +99,8 @@ npm run build
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
+- [v0.9.0 Validation Report (Korean)](docs/validation-0.9.0.md)
 - [Product Specification (v3, Korean)](Glance-TOC-Spec_v3.md)
-- [v0.5.0 Validation Report (Korean)](docs/validation-0.5.0.md)
 
 ## License
 
