@@ -1,6 +1,6 @@
 {
   "name": "glance-toc",
-  "version": "0.5.0",
+  "version": "0.9.0",
   "description": "Floating outline for Markdown editors and Reading View",
   "main": "main.js",
   "scripts": {
@@ -14,8 +14,18 @@
     "accept": "npm run build && node build.mjs --accept && node test/spike.mjs --accept",
     "lint": "eslint src --max-warnings 0"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "toc",
+    "table-of-contents",
+    "outline"
+  ],
+  "author": "hluuy",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hluuy/glance-toc.git"
+  },
   "license": "MIT",
   "type": "commonjs",
   "private": true,

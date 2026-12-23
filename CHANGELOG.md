@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to **Glance TOC** are documented in this file.
+
+## [0.9.0] - 2026-12-23
+
+Release candidate prepared for Obsidian Community Plugins submission.
+
+### Added
+- English `README.md` and Korean `README.ko.md` documentation.
+- MIT `LICENSE`, `versions.json`, and `CHANGELOG.md`.
+- GitHub Actions workflows for CI verification (`lint`, `test`, `build`) and tagged draft releases.
+
+### Changed
+- Finalized plugin metadata (`author`, `authorUrl`, `minAppVersion: 1.16.0`) in `manifest.json` and `package.json`.
+
+## [0.5.0] - 2026-12-23
+
+### Added
+- Automatic Korean and English localization based on Obsidian's app language (`getLanguage()`).
+- Theme compatibility improvements for Minimal (including readable line length CSS variables) and AnuPpuccin in light and dark modes.
+- Contrast-aware subtle border fallback when a custom accent color blends into the panel background.
+
+## [0.4.1] - 2026-12-23
+
+### Changed
+- Replaced full-row active background highlight with a 3×14px rounded vertical accent bar and bold text next to the active heading.
+- Removed redundant panel and non-truncated heading tooltips while keeping accessibility via `aria-labelledby` and full-title tooltips for truncated headings.
+
+## [0.4.0] - 2026-12-23
+
+### Changed
+- Refined hover transitions, keyboard focus indicators, rail scaling/hiding at narrow margins, and long-document performance.
+- Added automated validation for narrow margins (32px, 31px, 20px, 19px), component reload cycles, mode switching, and pop-out windows.
+
+## [0.3.0] - 2026-12-23
+
+### Added
+- Vault settings tab using Obsidian's declarative settings API: bar side (right/left), heading depth (H1–H6), theme or custom accent color, open/close hover delays, tracking baseline (fixed pixels or viewport percentage), and restore defaults.
+
+## [0.2.0] - 2026-12-23
+
+### Added
+- Support for Source Mode and Reading View alongside Live Preview.
+- Independent state per split pane and pop-out OS window.
+- Handling for folded sections, Reading View delayed rendering, and narrow-margin command-only fallback.
+
+## [0.1.0] - 2026-12-23
+
+### Added
+- Initial floating Notion-style outline rail and hover panel for Live Preview.
+- Cursor-independent scroll tracking, duplicate heading disambiguation by document position, live heading updates, and Markdown/link flattening.
