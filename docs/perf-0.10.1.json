@@ -1,0 +1,62 @@
+{
+  "performance": {
+    "live": {
+      "apiVersion": "1.16.2",
+      "platform": "Win32",
+      "cores": 14,
+      "theme": "default",
+      "mode": "Live Preview",
+      "duration": 30014.40000000596,
+      "headings": 500,
+      "bodyLines": 10000,
+      "samples": 1801,
+      "p95": 0.29999998211860657,
+      "layouts": 0,
+      "rebuilds": 0,
+      "active": 499,
+      "centered": true,
+      "isolated": true,
+      "intro": [
+        false,
+        true
+      ],
+      "middle": [
+        true,
+        true
+      ],
+      "end": [
+        true,
+        false
+      ]
+    },
+    "reading": {
+      "apiVersion": "1.16.2",
+      "platform": "Win32",
+      "cores": 14,
+      "theme": "default",
+      "mode": "Reading",
+      "duration": 30017.80000001192,
+      "headings": 500,
+      "bodyLines": 10000,
+      "samples": 1803,
+      "p95": 0.4000000059604645,
+      "layouts": 0,
+      "rebuilds": 0,
+      "active": 499,
+      "centered": true,
+      "isolated": true,
+      "intro": [
+        false,
+        true
+      ],
+      "middle": [
+        true,
+        true
+      ],
+      "end": [
+        true,
+        false
+      ]
+    }
+  }
+}

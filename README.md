@@ -72,7 +72,7 @@ Configure Glance TOC in **Settings → Glance TOC**. Changes apply immediately a
 | **Background opacity** | 100% | 50–100% (5% steps) |
 | **Open delay** | 100 ms | 0–1,000 ms (25 ms steps) |
 | **Close delay** | 200 ms | 0–1,000 ms (25 ms steps) |
-| **Tracking method** | Fixed distance (24 px) | Fixed distance (0–200 px) or percentage of view height (0–50%, starts at 15%) |
+| **Where the current heading changes** | 24 px | 0–200 px from the top. Selected headings also move here |
 | **Reset all settings** | — | Restores all defaults for the current vault |
 
 If a custom accent color has low contrast against the panel background, Glance TOC keeps your color and adds a subtle border around the active marker for legibility.
@@ -102,7 +102,7 @@ npm run build
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
-- [v0.10.0 Validation Report (Korean)](docs/validation-0.10.0.md)
+- [v0.10.1 Validation Report (Korean)](docs/validation-0.10.1.md)
 - [Product Specification (v3, Korean)](Glance-TOC-Spec_v3.md)
 
 ## License

@@ -2,6 +2,10 @@
 
 All notable changes to **Glance TOC** are documented in this file.
 
+## [0.10.1] - Unreleased
+
+- Replaced the tracking method setting with a single distance from the top. The percentage option is gone, and saved distances are kept.
+
 ## [0.10.0] - Unreleased
 
 - Added settings for the outline panel's font size, heading spacing and background opacity.

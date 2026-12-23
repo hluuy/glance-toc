@@ -30,13 +30,9 @@ const en = {
   opening: "Open delay",
   closing: "Close delay",
   tracking: "Reading position",
-  baseline: "Tracking method",
-  baselineHint:
-    "Highlight headings as they cross this line. Selecting a heading also aligns it with the line.",
-  pixels: "Fixed distance",
-  percent: "Percentage of view height",
-  distance: "Distance from the top",
-  ratio: "Percentage from the top",
+  distance: "Where the current heading changes",
+  distanceHint:
+    "A heading becomes current when it scrolls to within this distance of the top. Selecting a heading also moves it here.",
   resetAll: "Reset all settings",
   resetHint: "Restore the defaults for this vault.",
   reset: "Restore defaults",
@@ -73,13 +69,9 @@ const ko: typeof en = {
   opening: "열기 지연",
   closing: "닫기 지연",
   tracking: "읽는 위치 추적",
-  baseline: "기준선 방식",
-  baselineHint:
-    "제목이 기준선을 지나면 강조가 바뀝니다. 제목을 선택할 때도 이 선에 맞춥니다.",
-  pixels: "고정 거리",
-  percent: "본문 높이 비율",
-  distance: "본문 상단에서 거리",
-  ratio: "본문 상단에서 비율",
+  distance: "현재 제목이 바뀌는 위치",
+  distanceHint:
+    "스크롤한 제목이 화면 위에서 이 거리까지 올라오면 현재 제목으로 표시합니다. 목차에서 고른 제목도 이 위치로 이동합니다.",
   resetAll: "모든 설정 초기화",
   resetHint: "이 보관함의 Glance TOC 설정을 기본값으로 되돌립니다.",
   reset: "기본값 복원",

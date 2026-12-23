@@ -9,8 +9,6 @@ const custom: Preferences = {
   closeDelay: 400,
   themeAccent: false,
   color: "#138477",
-  baseline: "percent",
-  percent: 20,
   pixels: 58,
   themeFont: false,
   fontSize: 16,
@@ -84,7 +82,7 @@ export async function checkSettings(
       .getSettingDefinitions()
       .flatMap((group) => ("items" in group ? (group.items ?? []) : []));
     const controls = defs.filter((item) => "control" in item && item.control);
-    check("settings registered", controls.length === 13);
+    check("settings registered", controls.length === 11);
     for (const [key, value] of Object.entries(custom)) {
       await tab.setControlValue(key, key === "depth" ? String(value) : value);
     }
@@ -142,7 +140,7 @@ export async function checkSettings(
       check(
         name + " alignment",
         pane.selected === 2 &&
-          Math.abs(Number(top) - viewport.top - viewport.height * 0.2) < 2,
+          Math.abs(Number(top) - viewport.top - custom.pixels) < 2,
       );
     }
     editor.hover(true);
@@ -165,20 +163,18 @@ export async function checkSettings(
         source.lines.length === 6 &&
         source.root.hasClass("is-left"),
     );
-    await tab.setControlValue("baseline", "pixels");
     source.jump(2);
     await wait(400);
     const cm = source.cm!;
     check(
-      "pixel alignment",
+      "source alignment",
       Math.abs(
         cm.documentTop +
           cm.lineBlockAt(cm.state.selection.main.head).top -
           source.scroll.getBoundingClientRect().top -
-          58,
+          custom.pixels,
       ) < 2,
     );
-    await tab.setControlValue("baseline", "percent");
   } finally {
     split.detach();
   }

@@ -20,8 +20,7 @@ export class GlanceSettingsTab extends PluginSettingTab {
     const save = this.glance.configure({
       [key]: key === "depth" ? Number(value) : value,
     });
-    if (["themeAccent", "themeFont", "baseline"].includes(key))
-      this.refreshDomState();
+    if (key === "themeAccent" || key === "themeFont") this.refreshDomState();
     await save;
   }
   async reset() {
@@ -120,27 +119,7 @@ export class GlanceSettingsTab extends PluginSettingTab {
         type: "group",
         heading: ui.tracking,
         items: [
-          {
-            name: ui.baseline,
-            desc: ui.baselineHint,
-            control: {
-              type: "dropdown",
-              key: "baseline",
-              options: { pixels: ui.pixels, percent: ui.percent },
-            },
-          },
-          slider(
-            ui.distance,
-            "pixels",
-            "px",
-            () => this.glance.preferences.baseline === "pixels",
-          ),
-          slider(
-            ui.ratio,
-            "percent",
-            "%",
-            () => this.glance.preferences.baseline === "percent",
-          ),
+          slider(ui.distance, "pixels", "px", undefined, ui.distanceHint),
         ],
       },
       {

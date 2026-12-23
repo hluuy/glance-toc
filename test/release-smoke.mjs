@@ -115,7 +115,7 @@ try {
     });
   await until(() =>
     run(
-      "globalThis.app?.vault?.getName?.()==='ReleaseLab' && app.workspace.layoutReady",
+      "globalThis.app?.vault?.getName?.()==='ReleaseLab' && app.workspace?.layoutReady",
     ),
   );
   await run(

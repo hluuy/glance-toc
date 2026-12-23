@@ -8,7 +8,7 @@ test("저장값이 없거나 손상된 경우 기본값 사용", () => {
     42,
     {
       depth: "2",
-      percent: NaN,
+      pixels: NaN,
       color: "var(--text-normal)",
       side: "x",
       closeDelay: Infinity,
@@ -22,6 +22,7 @@ test("설정 범위와 간격 제한, 미지원 키 제거", () => {
     openDelay: -30,
     closeDelay: 264,
     percent: 92,
+    baseline: "percent",
     pixels: 900,
     color: "#12cD34",
     fontSize: 40,
@@ -33,7 +34,6 @@ test("설정 범위와 간격 제한, 미지원 키 제거", () => {
     ...defaults,
     openDelay: 0,
     closeDelay: 275,
-    percent: 50,
     pixels: 200,
     color: "#12cD34",
     fontSize: 20,
@@ -45,10 +45,7 @@ test("0ms 및 0px 유지", () => {
   const p = preferences({ openDelay: 0, closeDelay: 0, pixels: 0 });
   assert.equal(p.openDelay + p.closeDelay + baseline(p, 400), 0);
 });
-test("기준선은 각 창의 높이를 기준으로 계산", () => {
+test("기준선은 고정 거리를 쓰고 창 높이를 넘지 않음", () => {
   assert.equal(baseline(defaults, 600), 24);
-  const p = preferences({ baseline: "percent" });
-  assert.equal(baseline(p, 600), 90);
-  assert.equal(baseline(p, 300), 45);
   assert.equal(baseline(defaults, 15), 14);
 });

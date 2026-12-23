@@ -95,12 +95,7 @@ export class Toc extends Component {
     this.locked = false;
     this.close();
     if (last.depth !== next.depth) this.filterHeadings();
-    if (
-      last.baseline !== next.baseline ||
-      last.pixels !== next.pixels ||
-      last.percent !== next.percent
-    )
-      this.cancelJump();
+    if (last.pixels !== next.pixels) this.cancelJump();
     this.layout();
   }
   onload() {

@@ -1,7 +1,7 @@
 {
   "id": "glance-toc",
   "name": "Glance TOC",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "minAppVersion": "1.16.2",
   "description": "Track your reading position and jump between headings in Live Preview, Source Mode, and Reading View.",
   "author": "hluuy",
