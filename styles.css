@@ -39,7 +39,9 @@
   position: absolute;
   box-sizing: border-box;
   right: 0;
-  width: min(260px, var(--panel-max));
+  width: max-content;
+  min-width: min(160px, var(--panel-max));
+  max-width: min(240px, var(--panel-max));
   max-height: 70%;
   overflow: hidden auto;
   overscroll-behavior: none;
@@ -125,6 +127,15 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   cursor: pointer;
+}
+/* Reserve the bold width so the panel does not resize as the heading changes. */
+.glance-toc button.glance-row::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--font-semibold, 600);
 }
 .glance-toc button.glance-row[aria-current] {
   color: var(--text-normal);

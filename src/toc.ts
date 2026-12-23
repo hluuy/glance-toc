@@ -425,6 +425,7 @@ export class Toc extends Component {
         cls: "glance-row",
         text: label,
         type: "button",
+        attr: { "data-label": label },
       });
       row.style.setProperty("--indent", 12 * (level - 1) + "px");
       row.tabIndex = -1;
