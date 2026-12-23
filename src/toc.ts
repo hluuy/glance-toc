@@ -100,9 +100,13 @@ export class Toc extends Component {
       cls: "glance-rail",
       attr: { "aria-hidden": "true" },
     });
+    // Keep a navigation landmark name without an aria-label hover tooltip.
+    const label = this.root.createSpan({ text: "목차" });
+    label.id = "glance-label-" + this.win.crypto.randomUUID();
+    label.hidden = true;
     this.panel = this.root.createEl("nav", {
       cls: "glance-panel",
-      attr: { "aria-label": "목차" },
+      attr: { "aria-labelledby": label.id },
     });
     this.panel.inert = true;
     this.panel.tabIndex = -1;
@@ -201,6 +205,13 @@ export class Toc extends Component {
     );
     this.registerDomEvent(doc, "pointerout", (e) => {
       if (!e.relatedTarget) this.hover(false);
+    });
+    this.registerDomEvent(this.panel, "pointerover", (e) => {
+      const row = e.target as HTMLElement;
+      if (row.parentElement !== this.panel) return;
+      if (row.scrollWidth > row.clientWidth && !row.matches(":focus"))
+        row.title = row.textContent ?? "";
+      else row.removeAttribute("title");
     });
     this.registerDomEvent(this.panel, "focusin", (e) => {
       this.clearTimer();
@@ -353,7 +364,6 @@ export class Toc extends Component {
       const row = this.panel.createEl("button", {
         cls: "glance-row",
         text: label,
-        title: label,
         type: "button",
       });
       row.style.setProperty("--indent", 12 * (level - 1) + "px");

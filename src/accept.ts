@@ -122,6 +122,45 @@ export default class Acceptance extends Glance {
             original === cm.contentDOM.clientWidth &&
             cm.state.selection.main.head === 0,
         );
+        const hoverProbe = async () => {
+          const el = toc.panel;
+          const box = el.getBoundingClientRect();
+          const init = {
+            bubbles: true,
+            clientX: box.left + 4,
+            clientY: box.top + 5,
+          };
+          for (const kind of [
+            "pointerover",
+            "mouseover",
+            "mouseenter",
+            "mousemove",
+          ]) {
+            el.dispatchEvent(new win.MouseEvent(kind, init));
+          }
+          await wait(850);
+          const labels = Array.from(
+            win.document.querySelectorAll(".tooltip"),
+          ).map((el) => el.textContent);
+          el.dispatchEvent(
+            new win.MouseEvent("mouseout", { ...init, relatedTarget: scroll }),
+          );
+          await wait(220);
+          return labels;
+        };
+        await wait(190);
+        report.tooltip = await hoverProbe();
+        const labelId = toc.panel.getAttribute("aria-labelledby")!;
+        check(
+          "panel accessible name",
+          !toc.panel.hasAttribute("aria-label") &&
+            win.document.getElementById(labelId)?.textContent === "목차" &&
+            !toc.panel.hasAttribute("title"),
+        );
+        rows()[0].dispatchEvent(
+          new win.PointerEvent("pointerover", { bubbles: true }),
+        );
+        check("short title silent", !rows()[0].hasAttribute("title"));
         move(false);
         await wait(150);
         move(true);
@@ -141,7 +180,8 @@ export default class Acceptance extends Glance {
         check("rail reuse", rail.firstElementChild === firstBar);
         check(
           "active style",
-          win.getComputedStyle(rows()[0]).boxShadow !== "none" &&
+          win.getComputedStyle(rows()[0], "::before").height === "14px" &&
+            win.getComputedStyle(rows()[0], "::before").width === "3px" &&
             win.getComputedStyle(firstBar!).height === "4px",
         );
         for (let i = 0; i < 5; i++) {
@@ -426,6 +466,12 @@ export default class Acceptance extends Glance {
         check("T07 restored", restored.rail.childElementCount === 2);
         const longTitle = "접근성 검사를 위한 긴 제목 ".repeat(5).trim();
         await edit("# " + longTitle + "\n## 짧은 제목");
+        restored.open(false);
+        restored.rows[0].dispatchEvent(
+          new win.PointerEvent("pointerover", { bubbles: true }),
+        );
+        check("long hover title", restored.rows[0].title === longTitle);
+        restored.close();
         restored.open(true);
         key("Home");
         const title =

@@ -2,7 +2,7 @@
 
 Obsidian 데스크톱의 본문 옆 막대에 마우스를 올리면 현재 노트의 목차가 열린다. 커서와 독립적으로 읽는 위치를 강조하고, 같은 이름의 제목도 원문 위치로 구분한다.
 
-## v0.4.0 로컬 시험판
+## v0.4.1 로컬 시험판
 
 테스트 보관함의 `.obsidian/plugins/glance-toc/`에 main.js, manifest.json, styles.css를 넣는다. Obsidian을 다시 열고 커뮤니티 플러그인 설정에서 Glance TOC를 켠다. 이전 버전에서 업데이트할 때는 먼저 끄고 세 파일을 교체한 뒤 다시 켠다.
 
@@ -38,7 +38,7 @@ Obsidian 데스크톱의 본문 옆 막대에 마우스를 올리면 현재 노�
 
 기준선은 현재 제목 판정과 제목 선택 후 정렬에 함께 쓰인다. 비율 방식을 처음 선택하면 15%로 시작한다. 예를 들어 본문 높이가 800px인 창에서는 120px, 400px인 창에서는 60px이 된다. **기본값 복원**은 모든 항목을 초기화한다.
 
-[v0.4.0 검증 기록](docs/validation-0.4.0.md) · [설정 저장과 재실행 검사](docs/settings-0.4.0.json) · [제품 명세서 v3](Glance-TOC-Spec_v3.md) · [사전 기술 검증](docs/spike.md)
+[강조 방식 비교](docs/focus-comparison.html) · [v0.4.1 통합 검사](docs/accept-0.4.1.json) · [v0.4.0 검증 기록](docs/validation-0.4.0.md) · [설정 저장과 재실행 검사](docs/settings-0.4.0.json) · [제품 명세서 v3](Glance-TOC-Spec_v3.md) · [사전 기술 검증](docs/spike.md)
 
 ## 개발 및 검사
 
