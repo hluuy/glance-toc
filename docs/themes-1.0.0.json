@@ -1,0 +1,224 @@
+[
+  {
+    "apiVersion": "1.16.2",
+    "theme": "Default",
+    "activeTheme": true,
+    "mode": "light",
+    "language": "en",
+    "heading": "Appearance",
+    "command": "Open table of contents",
+    "liveClearance": 0.199951171875,
+    "live": {
+      "name": "Table of contents",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(152, 115, 247)",
+      "background": "rgb(255, 255, 255)",
+      "font": "13px"
+    },
+    "sourceClearance": 0.199951171875,
+    "source": {
+      "name": "Table of contents",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(152, 115, 247)",
+      "background": "rgb(255, 255, 255)",
+      "font": "13px"
+    },
+    "readClearance": 0.199951171875,
+    "read": {
+      "name": "Table of contents",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(152, 115, 247)",
+      "background": "rgb(255, 255, 255)",
+      "font": "13px"
+    },
+    "verified": true
+  },
+  {
+    "apiVersion": "1.16.2",
+    "theme": "Default",
+    "activeTheme": true,
+    "mode": "dark",
+    "language": "ko",
+    "heading": "목차 표시",
+    "command": "현재 창의 목차 열기",
+    "liveClearance": 0.199951171875,
+    "live": {
+      "name": "목차",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(138, 92, 245)",
+      "background": "rgb(28, 28, 28)",
+      "font": "13px"
+    },
+    "sourceClearance": 0.199951171875,
+    "source": {
+      "name": "목차",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(138, 92, 245)",
+      "background": "rgb(28, 28, 28)",
+      "font": "13px"
+    },
+    "readClearance": 0.199951171875,
+    "read": {
+      "name": "목차",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(138, 92, 245)",
+      "background": "rgb(28, 28, 28)",
+      "font": "13px"
+    },
+    "verified": true
+  },
+  {
+    "apiVersion": "1.16.2",
+    "theme": "Minimal",
+    "activeTheme": true,
+    "mode": "light",
+    "language": "en",
+    "heading": "Appearance",
+    "command": "Open table of contents",
+    "liveClearance": 4.287506103515625,
+    "live": {
+      "name": "Table of contents",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(124, 149, 162)",
+      "background": "rgb(255, 255, 255)",
+      "font": "13px"
+    },
+    "sourceClearance": 4.287506103515625,
+    "source": {
+      "name": "Table of contents",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(124, 149, 162)",
+      "background": "rgb(255, 255, 255)",
+      "font": "13px"
+    },
+    "readClearance": 4.287506103515625,
+    "read": {
+      "name": "Table of contents",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(124, 149, 162)",
+      "background": "rgb(255, 255, 255)",
+      "font": "13px"
+    },
+    "verified": true
+  },
+  {
+    "apiVersion": "1.16.2",
+    "theme": "Minimal",
+    "activeTheme": true,
+    "mode": "dark",
+    "language": "ko",
+    "heading": "목차 표시",
+    "command": "현재 창의 목차 열기",
+    "liveClearance": 4.287506103515625,
+    "live": {
+      "name": "목차",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(121, 146, 160)",
+      "background": "rgb(38, 38, 38)",
+      "font": "13px"
+    },
+    "sourceClearance": 4.287506103515625,
+    "source": {
+      "name": "목차",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(121, 146, 160)",
+      "background": "rgb(38, 38, 38)",
+      "font": "13px"
+    },
+    "readClearance": 4.287506103515625,
+    "read": {
+      "name": "목차",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(121, 146, 160)",
+      "background": "rgb(38, 38, 38)",
+      "font": "13px"
+    },
+    "verified": true
+  },
+  {
+    "apiVersion": "1.16.2",
+    "theme": "AnuPpuccin",
+    "activeTheme": true,
+    "mode": "light",
+    "language": "en",
+    "heading": "Appearance",
+    "command": "Open table of contents",
+    "liveClearance": 0.199951171875,
+    "live": {
+      "name": "Table of contents",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(152, 115, 247)",
+      "background": "rgb(239, 241, 245)",
+      "font": "13px"
+    },
+    "sourceClearance": 0.199951171875,
+    "source": {
+      "name": "Table of contents",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(152, 115, 247)",
+      "background": "rgb(239, 241, 245)",
+      "font": "13px"
+    },
+    "readClearance": 0.199951171875,
+    "read": {
+      "name": "Table of contents",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(152, 115, 247)",
+      "background": "rgb(239, 241, 245)",
+      "font": "13px"
+    },
+    "verified": true
+  },
+  {
+    "apiVersion": "1.16.2",
+    "theme": "AnuPpuccin",
+    "activeTheme": true,
+    "mode": "dark",
+    "language": "ko",
+    "heading": "목차 표시",
+    "command": "현재 창의 목차 열기",
+    "liveClearance": 0.199951171875,
+    "live": {
+      "name": "목차",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(138, 92, 245)",
+      "background": "rgb(30, 30, 46)",
+      "font": "13px"
+    },
+    "sourceClearance": 0.199951171875,
+    "source": {
+      "name": "목차",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(138, 92, 245)",
+      "background": "rgb(30, 30, 46)",
+      "font": "13px"
+    },
+    "readClearance": 0.199951171875,
+    "read": {
+      "name": "목차",
+      "rows": 10,
+      "bar": 32,
+      "marker": "rgb(138, 92, 245)",
+      "background": "rgb(30, 30, 46)",
+      "font": "13px"
+    },
+    "verified": true
+  }
+]

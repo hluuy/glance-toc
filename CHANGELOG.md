@@ -2,20 +2,27 @@
 
 All notable changes to **Glance TOC** are documented in this file.
 
-## [0.10.2] - Unreleased
+## [1.0.0] - 2026-12-23
+
+First public release. Earlier versions listed below were development builds and were not published.
+
+- Refreshed the README screenshots and demo, and added a customization example.
+- Limited `versions.json` to published releases.
+
+## [0.10.2] - 2026-12-23
 
 - Kept the rail within 16 px of the pane edge instead of centering it in wide margins.
 
-## [0.10.1] - Unreleased
+## [0.10.1] - 2026-12-23
 
 - Replaced the tracking method setting with a single distance from the top. The percentage option is gone, and saved distances are kept.
 
-## [0.10.0] - Unreleased
+## [0.10.0] - 2026-12-23
 
 - Added settings for the outline panel's font size, heading spacing and background opacity.
 - Scaled the panel width with its font size.
 
-## [0.9.1] - Unreleased
+## [0.9.1] - 2026-12-23
 
 - Fixed Reading View jumps and tracking after edits, external updates and renames.
 - Excluded comments and display math from the temporary outline and improved heading text formatting.
