@@ -33,6 +33,9 @@ export class Toc extends Component {
   root!: HTMLElement;
   rail!: HTMLElement;
   panel!: HTMLElement;
+  private fullTitle!: HTMLElement;
+  private tabStop?: HTMLElement;
+  private bars: HTMLElement[] = [];
   headings: Heading[] = [];
   allHeadings: Heading[] = [];
   lines: number[] = [];
@@ -102,6 +105,12 @@ export class Toc extends Component {
       attr: { "aria-label": "목차" },
     });
     this.panel.inert = true;
+    this.panel.tabIndex = -1;
+    this.fullTitle = this.root.createDiv({
+      cls: "glance-full-title",
+      attr: { "aria-hidden": "true" },
+    });
+    this.fullTitle.hidden = true;
     this.register(() => this.root.remove());
     this.registerEvent(
       view.app.metadataCache.on("changed", (file, data, cache) => {
@@ -155,11 +164,30 @@ export class Toc extends Component {
     this.registerDomEvent(doc, "pointercancel", () => {
       this.drag = false;
     });
+    this.registerDomEvent(this.win, "blur", () => {
+      this.drag = false;
+      this.inside = false;
+      this.locked = false;
+      if (!this.panel.contains(doc.activeElement)) this.close();
+    });
     this.registerDomEvent(
       doc,
       "pointermove",
       (e) => {
         if (!this.headings.length) return;
+        if (
+          e.buttons ||
+          this.drag ||
+          e.pointerType === "touch" ||
+          !view.contentEl.contains(e.target as Node)
+        ) {
+          this.hover(false);
+          return;
+        }
+        if (this.root.contains(e.target as Node)) {
+          this.hover(true);
+          return;
+        }
         const r = this.rail.getBoundingClientRect();
         const over =
           this.width > 0 &&
@@ -167,17 +195,23 @@ export class Toc extends Component {
           e.clientX < r.right &&
           e.clientY >= r.top &&
           e.clientY <= r.bottom;
-        this.hover(
-          !e.buttons && (over || this.root.contains(e.target as Node)),
-        );
+        this.hover(over);
       },
       { passive: true },
     );
     this.registerDomEvent(doc, "pointerout", (e) => {
       if (!e.relatedTarget) this.hover(false);
     });
-    this.registerDomEvent(this.panel, "focusin", () => this.clearTimer());
+    this.registerDomEvent(this.panel, "focusin", (e) => {
+      this.clearTimer();
+      const row = e.target as HTMLElement;
+      if (row.parentElement === this.panel) {
+        this.setTabStop(row);
+        this.showTitle(row);
+      }
+    });
     this.registerDomEvent(this.panel, "focusout", () => {
+      this.fullTitle.hidden = true;
       if (!this.inside) this.scheduleClose();
     });
     this.registerDomEvent(this.panel, "keydown", (e) => {
@@ -185,13 +219,29 @@ export class Toc extends Component {
       if (e.key === "Escape") {
         this.close();
         this.previous?.focus({ preventScroll: true });
-      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-        this.rows[
-          Math.max(
-            0,
-            Math.min(this.rows.length - 1, i + (e.key === "ArrowUp" ? -1 : 1)),
-          )
-        ]?.focus();
+      } else if (
+        e.key === "ArrowUp" ||
+        e.key === "ArrowDown" ||
+        e.key === "Home" ||
+        e.key === "End"
+      ) {
+        const last = this.rows.length - 1;
+        const next =
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? last
+              : Math.max(0, Math.min(last, i + (e.key === "ArrowUp" ? -1 : 1)));
+        this.rows[next]?.focus();
+      } else if (e.key === "Enter" && i >= 0) {
+        if (!e.repeat) this.jump(i);
+      } else if (
+        (e.key === "PageUp" || e.key === "PageDown") &&
+        !this.fullTitle.hidden &&
+        this.fullTitle.scrollHeight > this.fullTitle.clientHeight
+      ) {
+        this.fullTitle.scrollTop +=
+          (e.key === "PageDown" ? 1 : -1) * this.fullTitle.clientHeight;
       } else return;
       e.preventDefault();
       e.stopPropagation();
@@ -251,6 +301,27 @@ export class Toc extends Component {
     });
     this.rebuild(view.file && view.app.metadataCache.getFileCache(view.file));
   }
+  private setTabStop(row: HTMLElement) {
+    if (this.tabStop) this.tabStop.tabIndex = -1;
+    row.tabIndex = 0;
+    this.tabStop = row;
+  }
+  private showTitle(row: HTMLElement) {
+    const tip = this.fullTitle;
+    tip.hidden = true;
+    if (!this.opened || row.scrollWidth <= row.clientWidth) return;
+    tip.textContent = row.textContent;
+    const above = this.panel.offsetTop;
+    const below = this.root.clientHeight - above - this.panel.offsetHeight;
+    const useTop = above > below;
+    tip.setCssProps({
+      top: useTop ? "auto" : above + this.panel.offsetHeight + 6 + "px",
+      bottom: useTop ? this.root.clientHeight - above + 6 + "px" : "auto",
+      "max-height": Math.max(0, Math.max(above, below) - 10) + "px",
+    });
+    tip.hidden = false;
+    tip.scrollTop = 0;
+  }
   edited() {
     this.dirty = true;
     this.cancelJump();
@@ -277,6 +348,7 @@ export class Toc extends Component {
     this.parent = parents(next);
     this.lines = next.map((h) => h.line);
     this.panel.empty();
+    this.tabStop = undefined;
     this.rows = next.map(({ level, label }, i) => {
       const row = this.panel.createEl("button", {
         cls: "glance-row",
@@ -285,12 +357,16 @@ export class Toc extends Component {
         type: "button",
       });
       row.style.setProperty("--indent", 12 * (level - 1) + "px");
+      row.tabIndex = -1;
       row.onclick = () => this.jump(i);
       return row;
     });
     if (!next.length) {
       this.root.remove();
       this.inside = false;
+      this.locked = false;
+      this.bars = [];
+      this.rail.empty();
       return;
     }
     this.view.contentEl.appendChild(this.root);
@@ -339,6 +415,8 @@ export class Toc extends Component {
         ) + "px",
     });
     root.toggleClass("is-narrow", !this.width);
+    if (!this.width && !this.opened) this.hover(false);
+    if (this.tabStop?.matches(":focus")) this.showTitle(this.tabStop);
     this.paint();
     this.track();
   }
@@ -386,16 +464,18 @@ export class Toc extends Component {
   }
   paint() {
     const { active, headings, capacity, rail, width } = this;
-    rail.empty();
-    if (!width) return;
     const start = Math.max(
       0,
       Math.min(headings.length - capacity, active - Math.floor(capacity / 2)),
     );
-    const end = Math.min(headings.length, start + capacity);
+    const end = width ? Math.min(headings.length, start + capacity) : start;
+    while (this.bars.length > end - start) this.bars.pop()?.remove();
     for (let i = start; i < end; i++) {
-      const bar = rail.createDiv({ cls: "glance-bar" });
-      bar.style.width = (lengths[headings[i].level - 1] * width) / 32 + "px";
+      const bar = (this.bars[i - start] ??= rail.createDiv({
+        cls: "glance-bar",
+      }));
+      const size = (lengths[headings[i].level - 1] * width) / 32 + "px";
+      if (bar.style.width !== size) bar.style.width = size;
       bar.toggleClass("is-current", i === active);
       bar.toggleClass(
         "is-faded",
@@ -432,21 +512,24 @@ export class Toc extends Component {
     this.clearTimer();
     if (this.dirty) this.rebuild();
     if (!this.rows.length) return false;
-    this.previous = keyboard
-      ? (this.root.ownerDocument.activeElement as HTMLElement)
-      : undefined;
+    if (!this.panel.matches(":focus-within"))
+      this.previous = keyboard
+        ? (this.root.ownerDocument.activeElement as HTMLElement)
+        : undefined;
     this.root.addClass("is-open");
     this.panel.inert = false;
     const row = this.rows[Math.max(0, this.active)];
+    this.setTabStop(row);
     this.panel.scrollTop =
       row.offsetTop - (this.panel.clientHeight - row.offsetHeight) / 2;
     if (keyboard) row.focus({ preventScroll: true });
     return true;
   }
   close() {
-    this.clearTimer();
     this.root.removeClass("is-open");
+    this.fullTitle.hidden = true;
     this.panel.inert = true;
+    this.clearTimer();
   }
   cancelJump() {
     this.reading?.cancel();

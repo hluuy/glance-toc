@@ -1,0 +1,31 @@
+{
+  "performance": {
+    "apiVersion": "1.16.2",
+    "platform": "Win32",
+    "cores": 14,
+    "theme": "default",
+    "mode": "Live Preview",
+    "duration": 30007.90000000596,
+    "headings": 500,
+    "bodyLines": 10000,
+    "samples": 1802,
+    "p95": 0.19999998807907104,
+    "layouts": 0,
+    "rebuilds": 0,
+    "active": 499,
+    "centered": true,
+    "isolated": true,
+    "intro": [
+      false,
+      true
+    ],
+    "middle": [
+      true,
+      true
+    ],
+    "end": [
+      true,
+      false
+    ]
+  }
+}

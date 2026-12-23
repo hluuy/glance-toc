@@ -108,7 +108,13 @@ for (const phase of settings ? ["save", "restore", "verify"] : ["result"]) {
   const profile = await makeProfile();
   const child = spawn(
     exe,
-    ["--user-data-dir=" + profile, "--disable-background-networking"],
+    [
+      "--user-data-dir=" + profile,
+      "--disable-background-networking",
+      "--disable-backgrounding-occluded-windows",
+      "--disable-renderer-backgrounding",
+      "--disable-background-timer-throttling",
+    ],
     {
       windowsHide: true,
       env: { ...process.env, APPDATA: root },

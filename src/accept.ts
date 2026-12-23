@@ -2,9 +2,13 @@ import Glance from "./main.ts";
 import { MarkdownView } from "obsidian";
 import { performanceRun } from "./performance.ts";
 import { checkSettings } from "./check-settings.ts";
+import { measure } from "./measure.ts";
 export default class Acceptance extends Glance {
+  private testing = false;
   async onload() {
     await super.onload();
+    if (this.testing) return;
+    this.testing = true;
     const { workspace: w, vault } = this.app;
     w.onLayoutReady(async () => {
       if (
@@ -84,6 +88,27 @@ export default class Acceptance extends Glance {
             }),
           );
         const original = cm.contentDOM.clientWidth;
+        const firstBar = rail.firstElementChild;
+        const point = {
+          bubbles: true,
+          clientX: r.right - 5,
+          clientY: r.top + 10,
+        };
+        move(true);
+        scroll.dispatchEvent(
+          new win.PointerEvent("pointerdown", { ...point, buttons: 1 }),
+        );
+        scroll.dispatchEvent(
+          new win.PointerEvent("pointermove", { ...point, buttons: 1 }),
+        );
+        await wait(155);
+        check("T16 drag", !toc.opened);
+        scroll.dispatchEvent(new win.PointerEvent("pointerup", point));
+        win.document.body.dispatchEvent(
+          new win.PointerEvent("pointermove", point),
+        );
+        await wait(155);
+        check("overlay ignored", !toc.opened);
         move(true);
         await wait(45);
         move(false);
@@ -112,6 +137,12 @@ export default class Acceptance extends Glance {
         check(
           "T03 middle",
           toc.active === 0 && cm.state.selection.main.head === 0,
+        );
+        check("rail reuse", rail.firstElementChild === firstBar);
+        check(
+          "active style",
+          win.getComputedStyle(rows()[0]).boxShadow !== "none" &&
+            win.getComputedStyle(firstBar!).height === "4px",
         );
         for (let i = 0; i < 5; i++) {
           scroll.scrollTop = scroll.scrollHeight;
@@ -146,6 +177,12 @@ export default class Acceptance extends Glance {
         move(true);
         await wait(150);
         check("T04 suppression", !toc.opened);
+        toc.open(true);
+        check(
+          "T10 keyboard override",
+          toc.opened && win.document.activeElement === rows()[2],
+        );
+        toc.close();
         move(false);
         move(true);
         await wait(300);
@@ -193,8 +230,16 @@ export default class Acceptance extends Glance {
         await wait(400);
         report.long = read.active;
         check("long section", read.active === 0);
+        const started = win.performance.now();
         read.jump(2);
-        await wait(500);
+        while (read.selected !== 2 && win.performance.now() - started < 1000)
+          await wait(16);
+        report.duplicateMs = win.performance.now() - started;
+        check(
+          "T17 deadline",
+          read.selected === 2 && win.performance.now() - started <= 1000,
+        );
+        await wait(180);
         report.duplicate = [
           read.selected,
           read.active,
@@ -264,29 +309,19 @@ export default class Acceptance extends Glance {
             other.active === 2 &&
             read.scroll.scrollTop === before,
         );
-        w.moveLeafToPopout(split);
-        await wait(1100);
-        const pop = this.panes.get(split.view as MarkdownView)!;
-        report.pop = [
-          this.panes.size,
-          pop?.win !== win,
-          other.root.isConnected,
-        ];
-        check(
-          "T14 popout",
-          !!pop &&
-            pop.win !== win &&
-            !other.root.isConnected &&
-            pop.root.isConnected,
-        );
         split.detach();
-        await wait(500);
-        check("T14 close", this.panes.size === 1 && !pop.root.isConnected);
+        await wait(400);
         const restored = await mode("source", false);
         restored.jump(8);
         await wait(350);
         restored.open(true);
         await wait(140);
+        report.focusStart = [
+          restored.opened,
+          restored.active,
+          win.document.hasFocus(),
+          win.document.activeElement?.className,
+        ];
         check("T10 focus", win.document.activeElement === restored.rows[8]);
         const key = (key: string) =>
           win.document.activeElement?.dispatchEvent(
@@ -300,6 +335,11 @@ export default class Acceptance extends Glance {
         check("T10 up", win.document.activeElement === restored.rows[7]);
         key("ArrowDown");
         check("T10 down", win.document.activeElement === restored.rows[8]);
+        check(
+          "T10 single tab stop",
+          restored.rows.filter((row) => row.tabIndex === 0).length === 1 &&
+            restored.rows[8].tabIndex === 0,
+        );
         restored.panel.dispatchEvent(
           new win.WheelEvent("wheel", { bubbles: true, deltaY: 200 }),
         );
@@ -312,6 +352,36 @@ export default class Acceptance extends Glance {
         restored.scroll.scrollTop -= 200;
         await wait(240);
         check("T18 released", restored.selected === -1);
+        restored.open(true);
+        key("Home");
+        check("T10 home", win.document.activeElement === restored.rows[0]);
+        key("End");
+        check("T10 end", win.document.activeElement === restored.rows[9]);
+        key("Enter");
+        await wait(240);
+        check(
+          "T10 enter",
+          !restored.opened && view.editor.getCursor().line === 960,
+        );
+        restored.open(true);
+        const outside = view.contentEl.createEl("button", { text: "Next" });
+        outside.focus();
+        report.leaveStart = [
+          win.document.hasFocus(),
+          restored.inside,
+          win.document.activeElement === outside,
+          restored.panel.matches(":focus-within"),
+        ];
+        await wait(280);
+        report.leaveEnd = [
+          restored.opened,
+          win.document.activeElement === outside,
+        ];
+        check(
+          "T10 leave",
+          !restored.opened && win.document.activeElement === outside,
+        );
+        outside.remove();
         const edit = async (text: string) => {
           view.editor.setValue(text);
           await wait(550);
@@ -321,6 +391,54 @@ export default class Acceptance extends Glance {
         const editedLabels = () =>
           restored.rows.map((r) => r.textContent).join();
         check("T05 add", editedLabels() === "하나,둘");
+        check("T19 two", restored.rail.getBoundingClientRect().height >= 40);
+        // Shift the fixture's content boundary, keeping the real scroll container.
+        const body = restored.body!;
+        const gap = measure(restored.scroll, body).gap;
+        const transform = body.style.transform;
+        try {
+          for (const value of [32, 31, 20, 19]) {
+            body.style.transform =
+              "translateX(" + (gap - value - 0.001) + "px)";
+            restored.layout();
+            const width =
+              restored.rail.firstElementChild?.getBoundingClientRect().width ??
+              0;
+            check(
+              "T07 gap " + value,
+              Math.abs(restored.width - (value === 19 ? 0 : value)) < 0.05 &&
+                Math.abs(width - (value === 19 ? 0 : value * 0.75)) < 0.05,
+            );
+          }
+          restored.open(true);
+          await wait(200);
+          check(
+            "T19 narrow",
+            restored.opened &&
+              restored.panel.offsetTop === 8 &&
+              restored.rail.childElementCount === 0,
+          );
+          key("Escape");
+        } finally {
+          body.style.transform = transform;
+          restored.layout();
+        }
+        check("T07 restored", restored.rail.childElementCount === 2);
+        const longTitle = "접근성 검사를 위한 긴 제목 ".repeat(5).trim();
+        await edit("# " + longTitle + "\n## 짧은 제목");
+        restored.open(true);
+        key("Home");
+        const title =
+          restored.root.querySelector<HTMLElement>(".glance-full-title")!;
+        check(
+          "T10 full title",
+          !title.hidden &&
+            title.textContent === longTitle &&
+            title.clientHeight > 0,
+        );
+        key("ArrowDown");
+        check("T10 title cleared", !!title.hidden);
+        key("Escape");
         await edit("# 하나\n## 수정");
         check("T05 rename", editedLabels() === "하나,수정");
         await edit("# 하나");
@@ -379,6 +497,62 @@ export default class Acceptance extends Glance {
           }
         }
         report["T13 cycles"] = 20;
+        const popSplit = w.getLeaf("split", "vertical");
+        await popSplit.setViewState({
+          type: "markdown",
+          active: true,
+          state: { file: "Probe.md", mode: "source", source: false },
+        });
+        await wait(500);
+        const prior = this.panes.get(popSplit.view as MarkdownView)!;
+        w.moveLeafToPopout(popSplit);
+        await wait(1100);
+        const pop = this.panes.get(popSplit.view as MarkdownView)!;
+        report.pop = [
+          this.panes.size,
+          pop?.win !== win,
+          prior.root.isConnected,
+        ];
+        check(
+          "T14 popout",
+          !!pop &&
+            pop.win !== win &&
+            !prior.root.isConnected &&
+            pop.root.isConnected,
+        );
+        popSplit.detach();
+        await wait(500);
+        check("T14 close", this.panes.size === 1 && !pop.root.isConnected);
+        const main = this.panes.get(view)!;
+        main.open(true);
+        await wait(160);
+        check(
+          "T14 focus after close",
+          main.opened && win.document.activeElement === main.rows[0],
+        );
+        main.close();
+        // Exercise Component cleanup with a pending hover, using only the fixture plugin.
+        for (let i = 0; i < 10; i++) {
+          const old = this.panes.get(view)!;
+          old.hover(true);
+          this.unload();
+          await wait(140);
+          if (old.opened || old.root.isConnected || this.panes.size)
+            throw Error("T12 unload " + i);
+          this.load();
+          for (
+            let j = 0;
+            j < 40 && !this.panes.get(view)?.root.isConnected;
+            j++
+          )
+            await wait(30);
+          if (
+            view.contentEl.querySelectorAll(".glance-toc").length !== 1 ||
+            this.panes.get(view) === old
+          )
+            throw Error("T12 reload " + i);
+        }
+        report["T12 component cycles"] = 10;
       } catch (e) {
         report.error = String(e);
       }

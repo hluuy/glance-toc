@@ -30,7 +30,13 @@ export default class Glance extends Plugin {
     return view ? this.panes.get(view) : undefined;
   }
   async onload() {
+    let disposed = false;
+    this.register(() => {
+      disposed = true;
+      this.panes.clear();
+    });
     this.preferences = preferences(await this.loadData());
+    if (disposed) return;
     this.settingsTab = new GlanceSettingsTab(this);
     this.addSettingTab(this.settingsTab);
     const w = this.app.workspace;
@@ -40,7 +46,6 @@ export default class Glance extends Plugin {
       if (info)
         sections.set(el, { path: ctx.sourcePath, line: info.lineStart });
     });
-    let disposed = false;
     let scheduled = false;
     const schedule = () => {
       if (scheduled || disposed) return;
@@ -100,10 +105,6 @@ export default class Glance extends Plugin {
       }
       for (const v of this.panes.keys()) if (!visible.has(v)) drop(v);
     };
-    this.register(() => {
-      disposed = true;
-      this.panes.clear();
-    });
     this.registerEditorExtension(
       EditorView.updateListener.of((u) => {
         if (u.docChanged)
