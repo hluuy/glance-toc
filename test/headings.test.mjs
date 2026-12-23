@@ -1,3 +1,4 @@
+import { blockCases } from "./block-cases.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { outline, plain } from "../src/headings.ts";
@@ -41,6 +42,14 @@ test("캐시 없이 주석과 블록 수식을 제외하고 줄 번호 보존", 
     ],
   );
 });
+for (const { name, note, expected } of blockCases) {
+  test(name, () => {
+    assert.deepEqual(
+      outline(note).map((h) => [h.line, h.label]),
+      expected,
+    );
+  });
+}
 for (const body of [
   "Shell PID is $$ here",
   "format %%d here",

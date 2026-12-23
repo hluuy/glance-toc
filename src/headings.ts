@@ -51,48 +51,36 @@ function maskBlocks(source: string, tree: ReturnType<typeof parser.parse>) {
       }
     },
   });
-  const tokens: { at: number; marker: string; alone: boolean }[] = [];
   let range = 0,
-    offset = 0;
-  for (const line of source.split("\n")) {
-    for (const match of line.matchAll(/\\.|%%|\$\$/g)) {
-      const marker = match[0];
-      if (marker.startsWith("\\")) continue;
-      const at = offset + match.index;
-      while (range < code.length && code[range].to <= at) range++;
-      if (range < code.length && code[range].from <= at) continue;
-      tokens.push({ at, marker, alone: line.trim() === marker });
-    }
-    offset += line.length + 1;
-  }
-  // Pair before masking. Only a standalone opener may consume the rest of
-  // the document. A literal in prose must not steal a later block opener.
-  const next = new Map<string, number>();
-  const closing: number[] = [];
-  for (let i = tokens.length - 1; i >= 0; i--) {
-    const { marker } = tokens[i];
-    closing[i] = next.get(marker) ?? -1;
-    next.set(marker, i);
-  }
-  let result = "",
-    start = 0;
-  for (let i = 0; i < tokens.length; i++) {
-    const { at, alone } = tokens[i];
-    const j = closing[i];
-    if (
-      !alone &&
-      (j < 0 ||
-        (tokens[j].alone && /\n\s*\n/.test(source.slice(at, tokens[j].at))))
-    )
-      continue;
-    const end = j < 0 ? source.length : tokens[j].at + 2;
-    result +=
-      source.slice(start, at) + source.slice(at, end).replace(/[^\n]/g, " ");
-    start = end;
-    if (j < 0) break;
-    i = j;
-  }
-  return result + source.slice(start);
+    offset = 0,
+    block = "";
+  return source
+    .split("\n")
+    .map((line) => {
+      let start = 0,
+        result = "";
+      for (const match of line.matchAll(/\\.|%%|\$\$/g)) {
+        const marker = match[0];
+        if (marker.startsWith("\\")) continue;
+        const at = offset + match.index;
+        while (range < code.length && code[range].to <= at) range++;
+        if (range < code.length && code[range].from <= at) continue;
+        // Only open at the start of a line. A matching closer may occur anywhere.
+        if (!block) {
+          if (match.index > 3 || !/^ *$/.test(line.slice(0, match.index)))
+            continue;
+          block = marker;
+        } else if (marker === block) {
+          start = match.index + marker.length;
+          result = " ".repeat(start);
+          block = "";
+          break;
+        }
+      }
+      offset += line.length + 1;
+      return block ? " ".repeat(line.length) : result + line.slice(start);
+    })
+    .join("\n");
 }
 
 // Only parse the editor snapshot when the disk cache is behind.

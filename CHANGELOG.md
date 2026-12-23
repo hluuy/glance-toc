@@ -6,7 +6,7 @@ All notable changes to **Glance TOC** are documented in this file.
 
 - Fixed Reading View jumps and tracking after edits, external updates and renames.
 - Excluded comments and display math from the temporary outline and improved heading text formatting.
-- Kept headings visible after unmatched inline delimiters and ignored delimiters inside indented and nested code blocks.
+- Only start comment and display math blocks at the beginning of a line with up to three leading spaces. Ignore delimiters inside code and keep headings between literal markers in separate paragraphs.
 - Resumed position tracking after programmatic scrolling once jump corrections settle.
 - Raised the minimum Obsidian version to 1.16.2 and limited artifact attestation to public repositories.
 - Added regression checks, a Reading View benchmark and a packaged installation smoke test.

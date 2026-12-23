@@ -11,6 +11,7 @@ import {
 import { execFileSync, spawn } from "node:child_process";
 import { join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import { blockCases } from "./block-cases.mjs";
 import assert from "node:assert/strict";
 import Launcher from "obsidian-launcher";
 
@@ -157,7 +158,18 @@ try {
     await wait(300);
     assert.equal(await rows(), "A,B,C", body);
   }
-  console.log("editor regressions passed", 5);
+  for (const { name, note, expected } of blockCases) {
+    await run(
+      `app.workspace.activeLeaf.view.editor.setValue(${JSON.stringify(note)})`,
+    );
+    await wait(300);
+    assert.equal(
+      await rows(),
+      expected.map(([, label]) => label).join(","),
+      name,
+    );
+  }
+  console.log("editor regressions passed", 5 + blockCases.length);
 } finally {
   ws?.close();
   child.kill();
