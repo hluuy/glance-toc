@@ -1,9 +1,9 @@
 {
   "id": "glance-toc",
   "name": "Glance TOC",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "minAppVersion": "1.16.0",
-  "description": "Measure heading positions in an isolated test vault.",
+  "description": "Track your reading position and jump between headings with a floating outline in Live Preview.",
   "author": "Glance TOC contributors",
   "isDesktopOnly": true
 }

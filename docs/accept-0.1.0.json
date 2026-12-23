@@ -1,0 +1,61 @@
+{
+  "mounted": true,
+  "labels": [
+    "개요",
+    "이미지",
+    "개요",
+    "부모",
+    "자식",
+    "손자",
+    "레벨4",
+    "레벨5",
+    "레벨6",
+    "마지막"
+  ],
+  "width": 32,
+  "headings": true,
+  "rect": [
+    981.7999877929688,
+    1013.7999877929688,
+    362,
+    442,
+    1025.6000366210938
+  ],
+  "rail in editor": true,
+  "T01 short": true,
+  "T01 open": true,
+  "T02 return": true,
+  "T02 closed": true,
+  "T03 intro": true,
+  "mid": 0,
+  "T03 middle": true,
+  "end": [
+    9,
+    -0.19921875,
+    0
+  ],
+  "T03 end": true,
+  "y": 24.062301635742188,
+  "T04 duplicate": true,
+  "T04 suppression": true,
+  "T04 last": true,
+  "edit 22": [
+    "하나",
+    "둘"
+  ],
+  "T05 add": true,
+  "edit 10": [
+    "하나",
+    "수정"
+  ],
+  "T05 rename": true,
+  "edit 4": [
+    "복귀"
+  ],
+  "T05 delete": true,
+  "edit 2": [],
+  "T05 empty": true,
+  "restored": true,
+  "mode preview": true,
+  "mode source": true
+}

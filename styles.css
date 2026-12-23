@@ -1,4 +1,104 @@
-.glance-spike {
-  color: var(--text-accent);
+.glance-toc {
+  position: absolute;
+  z-index: 12;
+  pointer-events: none;
   font-family: var(--font-interface);
+  display: flex;
+  align-items: center;
+}
+.glance-toc .glance-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  min-height: min(40px, 70%);
+  max-height: 70%;
+  transition: opacity 150ms;
+}
+.glance-toc .glance-bar {
+  flex: 0 0 2px;
+  margin: 3px 0;
+  border-radius: 2px;
+  background: var(--text-muted);
+  opacity: 0.55;
+}
+.glance-toc .glance-bar.is-current {
+  background: var(--interactive-accent);
+  flex-basis: 4px;
+  margin: 2px 0;
+  opacity: 1;
+}
+.glance-toc .glance-bar.is-faded {
+  opacity: 0.2;
+}
+.glance-toc .glance-panel {
+  position: absolute;
+  right: 0;
+  width: min(260px, var(--panel-max));
+  max-height: 70%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  padding: 6px;
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(4px);
+  transition:
+    opacity 150ms,
+    transform 150ms,
+    visibility 0s 150ms;
+}
+.glance-toc.is-narrow .glance-panel {
+  top: 8px;
+  right: 8px;
+}
+.glance-toc.is-open .glance-panel {
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.glance-toc.is-open .glance-rail {
+  opacity: 0;
+}
+.glance-toc button.glance-row {
+  display: block;
+  text-align: left;
+  width: 100%;
+  height: 30px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-s);
+  padding: 0 8px 0 calc(8px + var(--indent));
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.glance-toc button.glance-row[aria-current] {
+  border-left-color: var(--interactive-accent);
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
+.glance-toc button.glance-row:hover {
+  background: var(--background-modifier-hover);
+}
+.glance-toc button.glance-row:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glance-toc .glance-panel,
+  .glance-toc .glance-rail {
+    transition: none;
+  }
 }

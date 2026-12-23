@@ -11,6 +11,7 @@ import { spawn } from "node:child_process";
 import { setTimeout as wait } from "node:timers/promises";
 import Launcher from "obsidian-launcher";
 import assert from "node:assert/strict";
+const accept = process.argv.includes("--accept");
 const exe =
   process.env.OBSIDIAN_EXE ||
   join(process.env.LOCALAPPDATA, "Programs", "Obsidian", "Obsidian.exe");
@@ -33,7 +34,10 @@ const profile = await new Launcher().setupConfigDir({
 json(join(config, "community-plugins.json"), ["glance-toc"]);
 json(join(config, "app.json"), { readableLineLength: true, foldHeading: true });
 for (const f of ["main.js", "manifest.json", "styles.css"])
-  copyFileSync(f === "main.js" ? ".lab/main.js" : f, join(plugin, f));
+  copyFileSync(
+    f === "main.js" ? (accept ? ".lab/accept.js" : ".lab/main.js") : f,
+    join(plugin, f),
+  );
 const paragraphs = (n) =>
   Array.from({ length: n }, (_, i) => "문단 " + i + "\n").join("\n");
 writeFileSync(
@@ -89,6 +93,11 @@ try {
       const data = JSON.parse(raw);
       console.log(JSON.stringify(data));
       assert(!data.error, data.error);
+      if (accept) {
+        assert(data["T05 empty"]);
+        copyFileSync(report, ".lab/accept.json");
+        break;
+      }
       assert.equal(data.lines.length, 10);
       assert.equal(data.duplicate.status, "visible");
       assert.equal(data.duplicate.adjustments, 1);

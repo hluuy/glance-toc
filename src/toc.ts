@@ -1,0 +1,368 @@
+import { Component, MarkdownView, type CachedMetadata } from "obsidian";
+import { EditorView } from "@codemirror/view";
+import { foldedRanges, unfoldEffect } from "@codemirror/language";
+import { outline, type Heading } from "./headings.ts";
+import { measure, preceding } from "./measure.ts";
+
+const lengths = [24, 20, 16, 13, 10, 8];
+export class Toc extends Component {
+  view: MarkdownView;
+  cm: EditorView;
+  constructor(view: MarkdownView, cm: EditorView) {
+    super();
+    this.view = view;
+    this.cm = cm;
+  }
+  get file() {
+    return this.boundFile;
+  }
+  private boundFile?: MarkdownView["file"];
+  win!: Window & typeof globalThis;
+  root!: HTMLElement;
+  rail!: HTMLElement;
+  panel!: HTMLElement;
+  headings: Heading[] = [];
+  lines: number[] = [];
+  rows: HTMLElement[] = [];
+  active = -1;
+  selected = -1;
+  capacity = 1;
+  width = 0;
+  frame = 0;
+  correction = 0;
+  refresh = 0;
+  timer = 0;
+  inside = false;
+  locked = false;
+  dirty = false;
+  inputAt = -Infinity;
+  inputTop = 0;
+  drag = false;
+  previous?: HTMLElement;
+  get scroll() {
+    return this.cm.scrollDOM;
+  }
+  get opened() {
+    return this.root.hasClass("is-open");
+  }
+  onload() {
+    const { view, cm, scroll } = this;
+    this.boundFile = view.file;
+    const doc = scroll.ownerDocument;
+    this.win = doc.defaultView!;
+    this.root = doc.createElement("div");
+    this.root.className = "glance-toc";
+    this.rail = this.root.createDiv({
+      cls: "glance-rail",
+      attr: { "aria-hidden": "true" },
+    });
+    this.panel = this.root.createEl("nav", {
+      cls: "glance-panel",
+      attr: { "aria-label": "목차" },
+    });
+    this.panel.inert = true;
+    this.register(() => this.root.remove());
+    this.registerEvent(
+      view.app.metadataCache.on("changed", (file, data, cache) => {
+        if (
+          file !== this.file ||
+          file !== view.file ||
+          data.replace(/\r\n/g, "\n") !== cm.state.doc.toString()
+        )
+          return;
+        this.rebuild(cache);
+      }),
+    );
+    this.registerDomEvent(
+      scroll,
+      "scroll",
+      () => {
+        if (
+          (this.drag || this.win.performance.now() - this.inputAt < 350) &&
+          scroll.scrollTop !== this.inputTop
+        )
+          this.cancelJump();
+        this.track();
+      },
+      { passive: true },
+    );
+    const input = () => {
+      this.inputAt = this.win.performance.now();
+      this.inputTop = scroll.scrollTop;
+    };
+    this.registerDomEvent(scroll, "wheel", input, { passive: true });
+    this.registerDomEvent(scroll, "keydown", (e) => {
+      if (/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown| )$/.test(e.key))
+        input();
+    });
+    this.registerDomEvent(
+      doc,
+      "pointerdown",
+      (e) => {
+        if (this.root.contains(e.target as Node)) return;
+        this.drag = scroll.contains(e.target as Node);
+        if (this.drag) input();
+        this.inside = false;
+        this.close();
+      },
+      true,
+    );
+    this.registerDomEvent(doc, "pointerup", () => {
+      this.drag = false;
+    });
+    this.registerDomEvent(doc, "pointercancel", () => {
+      this.drag = false;
+    });
+    this.registerDomEvent(
+      doc,
+      "pointermove",
+      (e) => {
+        if (!this.headings.length) return;
+        const r = this.rail.getBoundingClientRect();
+        const over =
+          this.width > 0 &&
+          e.clientX >= r.left &&
+          e.clientX < r.right &&
+          e.clientY >= r.top &&
+          e.clientY <= r.bottom;
+        this.hover(
+          !e.buttons && (over || this.root.contains(e.target as Node)),
+        );
+      },
+      { passive: true },
+    );
+    this.registerDomEvent(doc, "pointerout", (e) => {
+      if (!e.relatedTarget) this.hover(false);
+    });
+    this.registerDomEvent(this.panel, "focusin", () => this.clearTimer());
+    this.registerDomEvent(this.panel, "focusout", () => {
+      if (!this.inside) this.scheduleClose();
+    });
+    this.registerDomEvent(this.panel, "keydown", (e) => {
+      const i = this.rows.indexOf(doc.activeElement as HTMLElement);
+      if (e.key === "Escape") {
+        this.close();
+        this.previous?.focus({ preventScroll: true });
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        this.rows[
+          Math.max(
+            0,
+            Math.min(this.rows.length - 1, i + (e.key === "ArrowUp" ? -1 : 1)),
+          )
+        ]?.focus();
+      } else return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    let bodyWidth = -1;
+    const resize = new this.win.ResizeObserver((entries) => {
+      let changed = false;
+      for (const entry of entries) {
+        if (entry.target === scroll) changed = true;
+        else if (entry.contentRect.width !== bodyWidth) {
+          bodyWidth = entry.contentRect.width;
+          changed = true;
+        }
+      }
+      if (changed) this.layout();
+    });
+    resize.observe(scroll);
+    resize.observe(cm.contentDOM, { box: "content-box" });
+    this.register(() => resize.disconnect());
+    this.register(() => {
+      this.clearTimer();
+      this.win.clearTimeout(this.refresh);
+      this.win.cancelAnimationFrame(this.frame);
+      this.win.cancelAnimationFrame(this.correction);
+    });
+    this.rebuild(view.file && view.app.metadataCache.getFileCache(view.file));
+  }
+  edited() {
+    this.dirty = true;
+    this.cancelJump();
+    this.win.clearTimeout(this.refresh);
+    this.refresh = this.win.setTimeout(() => this.rebuild(), 150);
+  }
+  rebuild(cache?: CachedMetadata | null) {
+    if (this.file !== this.view.file) return;
+    this.win.clearTimeout(this.refresh);
+    this.dirty = false;
+    const next = outline(this.cm.state.doc.toString(), cache);
+    if (JSON.stringify(next) === JSON.stringify(this.headings)) {
+      this.track();
+      return;
+    }
+    this.cancelJump();
+    this.close();
+    this.active = -1;
+    this.headings = next;
+    this.lines = next.map((h) => h.line);
+    this.panel.empty();
+    this.rows = next.map(({ level, label }, i) => {
+      const row = this.panel.createEl("button", {
+        cls: "glance-row",
+        text: label,
+        title: label,
+        type: "button",
+      });
+      row.style.setProperty("--indent", 12 * (level - 1) + "px");
+      row.onclick = () => this.jump(i);
+      return row;
+    });
+    if (!next.length) {
+      this.root.remove();
+      this.inside = false;
+      return;
+    }
+    this.view.contentEl.appendChild(this.root);
+    this.layout();
+  }
+  layout() {
+    if (!this.root.isConnected) return;
+    const { scroll, cm, root } = this;
+    const box = scroll.getBoundingClientRect();
+    const frame = this.view.contentEl.getBoundingClientRect();
+    const { hit, gap, fixed } = measure(scroll, cm.contentDOM);
+    const height = scroll.clientHeight;
+    this.width = Number.isFinite(hit) ? hit : 0;
+    this.capacity = Math.max(1, Math.floor((height * 0.7) / 8));
+    const right =
+      frame.right -
+      box.left -
+      scroll.clientLeft -
+      scroll.clientWidth +
+      (fixed > 0 ? 0 : 12);
+    const offset = this.width ? (gap - hit) / 2 : 0;
+    root.setCssProps({
+      right: right + offset + "px",
+      top: box.top - frame.top + "px",
+      height: height + "px",
+      width: this.width + "px",
+      "--panel-max":
+        Math.max(0, scroll.clientWidth - offset - 16 - (fixed > 0 ? 0 : 12)) +
+        "px",
+    });
+    root.toggleClass("is-narrow", !this.width);
+    this.paint();
+    this.track();
+  }
+  track() {
+    if (this.frame) return;
+    this.frame = this.win.requestAnimationFrame(() => {
+      this.frame = 0;
+      if (!this.root.isConnected || this.dirty) return;
+      const { cm, scroll } = this;
+      const max = scroll.scrollHeight - scroll.clientHeight;
+      const y = scroll.getBoundingClientRect().top + 24 - cm.documentTop;
+      const line =
+        y < 0
+          ? -1
+          : cm.state.doc.lineAt(cm.lineBlockAtHeight(y).from).number - 1;
+      const index =
+        this.selected >= 0
+          ? this.selected
+          : max > 0 && max - scroll.scrollTop <= 2
+            ? this.lines.length - 1
+            : preceding(this.lines, line);
+      if (index === this.active) return;
+      this.rows[this.active]?.removeAttribute("aria-current");
+      this.active = index;
+      this.rows[index]?.setAttribute("aria-current", "location");
+      this.paint();
+    });
+  }
+  paint() {
+    const { active, headings, capacity, rail, width } = this;
+    rail.empty();
+    if (!width) return;
+    const start = Math.max(
+      0,
+      Math.min(headings.length - capacity, active - Math.floor(capacity / 2)),
+    );
+    const end = Math.min(headings.length, start + capacity);
+    for (let i = start; i < end; i++) {
+      const bar = rail.createDiv({ cls: "glance-bar" });
+      bar.style.width = (lengths[headings[i].level - 1] * width) / 32 + "px";
+      bar.toggleClass("is-current", i === active);
+      bar.toggleClass(
+        "is-faded",
+        i !== active &&
+          ((i === start && start > 0) ||
+            (i === end - 1 && end < headings.length)),
+      );
+    }
+  }
+  clearTimer() {
+    this.win.clearTimeout(this.timer);
+  }
+  hover(inside: boolean) {
+    if (inside === this.inside) return;
+    this.inside = inside;
+    this.clearTimer();
+    if (!inside) {
+      this.locked = false;
+      this.scheduleClose();
+    } else if (!this.locked && !this.opened)
+      this.timer = this.win.setTimeout(() => this.open(false), 100);
+  }
+  scheduleClose() {
+    this.clearTimer();
+    if (this.opened)
+      this.timer = this.win.setTimeout(() => {
+        if (!this.inside && !this.panel.matches(":focus-within")) this.close();
+      }, 200);
+  }
+  open(keyboard: boolean) {
+    this.clearTimer();
+    if (this.dirty) this.rebuild();
+    if (!this.rows.length) return false;
+    this.previous = keyboard
+      ? (this.root.ownerDocument.activeElement as HTMLElement)
+      : undefined;
+    this.root.addClass("is-open");
+    this.panel.inert = false;
+    const row = this.rows[Math.max(0, this.active)];
+    this.panel.scrollTop =
+      row.offsetTop - (this.panel.clientHeight - row.offsetHeight) / 2;
+    if (keyboard) row.focus({ preventScroll: true });
+    return true;
+  }
+  close() {
+    this.clearTimer();
+    this.root.removeClass("is-open");
+    this.panel.inert = true;
+  }
+  cancelJump() {
+    this.selected = -1;
+    this.win.cancelAnimationFrame(this.correction);
+  }
+  jump(i: number) {
+    if (this.dirty || this.file !== this.view.file) {
+      this.rebuild();
+      return;
+    }
+    const { cm, scroll } = this;
+    this.cancelJump();
+    this.locked = this.inside;
+    this.close();
+    this.inputAt = -Infinity;
+    this.selected = i;
+    const pos = cm.state.doc.line(this.lines[i] + 1).from;
+    const effects = [
+      EditorView.scrollIntoView(pos, { y: "start", yMargin: 24 }),
+    ];
+    foldedRanges(cm.state).between(pos, pos, (from, to) => {
+      if (from < pos && pos <= to) effects.push(unfoldEffect.of({ from, to }));
+    });
+    cm.dispatch({ selection: { anchor: pos }, effects });
+    cm.focus();
+    this.correction = this.win.requestAnimationFrame(() => {
+      scroll.scrollTop +=
+        cm.documentTop +
+        cm.lineBlockAt(pos).top -
+        scroll.getBoundingClientRect().top -
+        24;
+      this.track();
+    });
+  }
+}
