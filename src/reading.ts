@@ -75,10 +75,10 @@ export class Reading {
       if (this.collapsed(lines[p])) result = p;
     return result;
   }
-  current(lines: number[], parent: number[], bottom: boolean) {
+  current(lines: number[], parent: number[], bottom: boolean, offset: number) {
     const blocks = this.mounted();
     const top = this.scroll.getBoundingClientRect().top;
-    const baseline = top + 24;
+    const baseline = top + offset;
     if (bottom) {
       for (let j = blocks.length - 1; j >= 0; j--) {
         const b = blocks[j];
@@ -114,6 +114,7 @@ export class Reading {
     i: number,
     lines: number[],
     parent: number[],
+    offset: number,
     done: (actual: number) => void,
   ) {
     this.cancel();
@@ -143,7 +144,7 @@ export class Reading {
         const viewport = this.scroll.getBoundingClientRect();
         if (!corrected) {
           corrected = true;
-          this.scroll.scrollTop += box.top - viewport.top - 24;
+          this.scroll.scrollTop += box.top - viewport.top - offset;
         } else if (box.bottom > viewport.top && box.top < viewport.bottom) {
           done(actual);
           if (actual !== i)

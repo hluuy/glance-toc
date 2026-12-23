@@ -1,9 +1,10 @@
 import Glance from "./main.ts";
 import { MarkdownView } from "obsidian";
 import { performanceRun } from "./performance.ts";
+import { checkSettings } from "./check-settings.ts";
 export default class Acceptance extends Glance {
-  onload() {
-    super.onload();
+  async onload() {
+    await super.onload();
     const { workspace: w, vault } = this.app;
     w.onLayoutReady(async () => {
       if (
@@ -12,6 +13,20 @@ export default class Acceptance extends Glance {
       )
         return;
       const report: Record<string, unknown> = {};
+      if (await vault.adapter.exists("settings-phase.txt")) {
+        const phase = await vault.adapter.read("settings-phase.txt");
+        if (!["save", "restore", "verify"].includes(phase)) return;
+        try {
+          await checkSettings(this, phase, report);
+        } catch (e) {
+          report.error = String(e);
+        }
+        await vault.adapter.write(
+          phase + ".json",
+          JSON.stringify(report, null, 2),
+        );
+        return;
+      }
       const check = (name: string, ok: boolean) => {
         report[name] = ok;
         if (!ok) throw Error(name);

@@ -15,8 +15,22 @@ export function margin(innerRight: number, bodyRight: number, fixed: number) {
   return { gap, hit, h1: (hit * 24) / 32 };
 }
 
-export function measure(scroll: HTMLElement, body: HTMLElement) {
+export function measure(scroll: HTMLElement, body: HTMLElement, left = false) {
   const css = body.win.getComputedStyle(body);
+  if (left) {
+    const gutter = scroll.querySelector<HTMLElement>(":scope > .cm-gutters");
+    const inner = Math.max(
+      scroll.getBoundingClientRect().left + scroll.clientLeft,
+      gutter?.getBoundingClientRect().right ?? -Infinity,
+    );
+    const edge =
+      body.getBoundingClientRect().left +
+      parseFloat(css.paddingLeft) +
+      parseFloat(css.borderLeftWidth);
+    const gap = Math.max(0, edge - inner);
+    const hit = gap >= 20 ? Math.min(32, gap) : 0;
+    return { inner, gap, hit, fixed: 0, h1: (hit * 24) / 32 };
+  }
   const edge =
     body.getBoundingClientRect().right -
     parseFloat(css.paddingRight) -

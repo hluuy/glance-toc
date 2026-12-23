@@ -24,7 +24,7 @@
   opacity: 0.55;
 }
 .glance-toc .glance-bar.is-current {
-  background: var(--interactive-accent);
+  background: var(--glance-accent);
   flex-basis: 4px;
   margin: 2px 0;
   opacity: 1;
@@ -56,6 +56,17 @@
   top: 8px;
   right: 8px;
 }
+.glance-toc.is-left .glance-rail {
+  align-items: flex-start;
+}
+.glance-toc.is-left .glance-panel {
+  left: 0;
+  right: auto;
+  transform: translateX(-4px);
+}
+.glance-toc.is-left.is-narrow .glance-panel {
+  left: 8px;
+}
 .glance-toc.is-open .glance-panel {
   pointer-events: auto;
   visibility: visible;
@@ -85,7 +96,7 @@
   cursor: pointer;
 }
 .glance-toc button.glance-row[aria-current] {
-  border-left-color: var(--interactive-accent);
+  border-left-color: var(--glance-accent);
   color: var(--text-normal);
   font-weight: var(--font-semibold);
 }

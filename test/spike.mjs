@@ -13,6 +13,7 @@ import Launcher from "obsidian-launcher";
 import assert from "node:assert/strict";
 const accept = process.argv.includes("--accept");
 const perf = process.argv.includes("--perf");
+const settings = process.argv.includes("--settings");
 const attempts = perf ? 180 : 120;
 const exe =
   process.env.OBSIDIAN_EXE ||
@@ -27,12 +28,13 @@ writeFileSync(join(vault, "GlanceLabFixture.md"), "Glance TOC test fixture");
 const json = (file, obj) => writeFileSync(file, JSON.stringify(obj));
 
 const update = join(process.env.APPDATA, "obsidian", "obsidian-1.16.2.asar");
-const profile = await new Launcher().setupConfigDir({
-  vault,
-  appVersion: "1.16.2",
-  installerVersion: "1.15.1",
-  appPath: update,
-});
+const makeProfile = () =>
+  new Launcher().setupConfigDir({
+    vault,
+    appVersion: "1.16.2",
+    installerVersion: "1.15.1",
+    appPath: update,
+  });
 json(join(config, "community-plugins.json"), ["glance-toc"]);
 json(join(config, "app.json"), { readableLineLength: true, foldHeading: true });
 for (const f of ["main.js", "manifest.json", "styles.css"])
@@ -100,70 +102,85 @@ if (perf) {
     ["Introduction\n".repeat(80), ...blocks].join("\n"),
   );
 }
-const child = spawn(
-  exe,
-  ["--user-data-dir=" + profile, "--disable-background-networking"],
-  {
-    windowsHide: true,
-    env: { ...process.env, APPDATA: root },
-    stdio: "ignore",
-  },
-);
-const report = join(vault, "result.json");
-try {
-  for (let i = 0; i < attempts; i++) {
-    await wait(500);
-    if (existsSync(report)) {
-      const raw = readFileSync(report, "utf8");
-      if (!raw.trim().endsWith("}")) {
-        if (i === attempts - 1) throw Error("Incomplete report");
-        continue;
-      }
-      const data = JSON.parse(raw);
-      console.log(JSON.stringify(data));
-      assert(!data.error, data.error);
-      if (accept) {
-        if (perf) assert(data.performance);
-        else assert(data["T05 empty"]);
-        copyFileSync(report, perf ? ".lab/perf.json" : ".lab/accept.json");
-        break;
-      }
-      assert.equal(data.lines.length, 10);
-      assert.equal(data.duplicate.status, "visible");
-      assert.equal(data.duplicate.adjustments, 1);
-      assert.equal(data.long.headings.length, 0);
-      assert.equal(data.long.index, 0);
-      assert(data.image.height > 0);
-      assert.notEqual(data.image.before.scroll, data.image.after.scroll);
-      assert(
-        data.after.headings.some(
-          ([line, y]) => line === data.lines[2] && Math.abs(y - 24) < 2,
-        ),
-      );
-      assert.equal(data.live.source, false);
-      assert.equal(data.source.source, true);
-      assert.equal(data.child.status, "ancestor");
-      assert.equal(data.failure.status, "timeout");
-      assert(data.failure.ms >= 1000 && data.failure.ms < 1100);
-      for (const mode of [data.live, data.source]) {
+const results = [];
+for (const phase of settings ? ["save", "restore", "verify"] : ["result"]) {
+  if (settings) writeFileSync(join(vault, "settings-phase.txt"), phase);
+  const profile = await makeProfile();
+  const child = spawn(
+    exe,
+    ["--user-data-dir=" + profile, "--disable-background-networking"],
+    {
+      windowsHide: true,
+      env: { ...process.env, APPDATA: root },
+      stdio: "ignore",
+    },
+  );
+  const report = join(vault, phase + ".json");
+  try {
+    for (let i = 0; i < attempts; i++) {
+      await wait(500);
+      if (existsSync(report)) {
+        const raw = readFileSync(report, "utf8");
+        if (!raw.trim().endsWith("}")) {
+          if (i === attempts - 1) throw Error("Incomplete report");
+          continue;
+        }
+        const data = JSON.parse(raw);
+        console.log(JSON.stringify(data));
+        assert(!data.error, data.error);
+        if (settings) {
+          assert.equal(data.phase, phase);
+          results.push(data);
+          break;
+        }
+        if (accept) {
+          if (perf) assert(data.performance);
+          else assert(data["T05 empty"]);
+          copyFileSync(report, perf ? ".lab/perf.json" : ".lab/accept.json");
+          break;
+        }
+        assert.equal(data.lines.length, 10);
+        assert.equal(data.duplicate.status, "visible");
+        assert.equal(data.duplicate.adjustments, 1);
+        assert.equal(data.long.headings.length, 0);
+        assert.equal(data.long.index, 0);
+        assert(data.image.height > 0);
+        assert.notEqual(data.image.before.scroll, data.image.after.scroll);
         assert(
-          mode.samples.every(
-            (s) => s.cursor === 0 && s.index === (s.y <= 24 ? 2 : 1),
+          data.after.headings.some(
+            ([line, y]) => line === data.lines[2] && Math.abs(y - 24) < 2,
           ),
         );
-        assert.equal(mode.margin.hit, mode.endMargin.hit);
+        assert.equal(data.live.source, false);
+        assert.equal(data.source.source, true);
+        assert.equal(data.child.status, "ancestor");
+        assert.equal(data.failure.status, "timeout");
+        assert(data.failure.ms >= 1000 && data.failure.ms < 1100);
+        for (const mode of [data.live, data.source]) {
+          assert(
+            mode.samples.every(
+              (s) => s.cursor === 0 && s.index === (s.y <= 24 ? 2 : 1),
+            ),
+          );
+          assert.equal(mode.margin.hit, mode.endMargin.hit);
+        }
+        for (const pane of [data.split, data.pop]) {
+          assert.equal(pane.before[0], pane.after[0]);
+          assert.notEqual(pane.before[1], pane.after[1]);
+        }
+        assert(
+          data.pop.distinct && data.pop.owner && data.pop.migrations === 1,
+        );
+        copyFileSync(report, ".lab/latest.json");
+        break;
       }
-      for (const pane of [data.split, data.pop]) {
-        assert.equal(pane.before[0], pane.after[0]);
-        assert.notEqual(pane.before[1], pane.after[1]);
-      }
-      assert(data.pop.distinct && data.pop.owner && data.pop.migrations === 1);
-      copyFileSync(report, ".lab/latest.json");
-      break;
+      if (child.exitCode !== null || i === attempts - 1)
+        throw Error("No probe report. Exit " + child.exitCode);
     }
-    if (child.exitCode !== null || i === attempts - 1)
-      throw Error("No probe report. Exit " + child.exitCode);
+  } finally {
+    if (child.exitCode === null) child.kill();
   }
-} finally {
-  if (child.exitCode === null) child.kill();
+  if (settings) await wait(750);
 }
+if (settings)
+  writeFileSync(".lab/settings.json", JSON.stringify(results, null, 2));

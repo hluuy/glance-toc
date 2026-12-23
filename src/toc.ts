@@ -4,6 +4,7 @@ import { foldedRanges, unfoldEffect } from "@codemirror/language";
 import { outline, type Heading } from "./headings.ts";
 import { measure, preceding } from "./measure.ts";
 import { Reading, parents, type Sections } from "./reading.ts";
+import { baseline, type Preferences } from "./settings.ts";
 
 const lengths = [24, 20, 16, 13, 10, 8];
 export class Toc extends Component {
@@ -17,6 +18,7 @@ export class Toc extends Component {
     readonly scroll: HTMLElement,
     readonly live: boolean,
     sections: Sections,
+    private settings: Preferences,
   ) {
     super();
     this.view = view;
@@ -32,6 +34,7 @@ export class Toc extends Component {
   rail!: HTMLElement;
   panel!: HTMLElement;
   headings: Heading[] = [];
+  allHeadings: Heading[] = [];
   lines: number[] = [];
   rows: HTMLElement[] = [];
   active = -1;
@@ -63,6 +66,25 @@ export class Toc extends Component {
   }
   get opened() {
     return this.root.hasClass("is-open");
+  }
+  get offset() {
+    return baseline(this.settings, this.scroll.clientHeight);
+  }
+  configure(next: Preferences) {
+    const last = this.settings;
+    this.settings = next;
+    this.clearTimer();
+    this.inside = false;
+    this.locked = false;
+    this.close();
+    if (last.depth !== next.depth) this.filterHeadings();
+    if (
+      last.baseline !== next.baseline ||
+      last.pixels !== next.pixels ||
+      last.percent !== next.percent
+    )
+      this.cancelJump();
+    this.layout();
   }
   onload() {
     const { view, scroll } = this;
@@ -190,7 +212,15 @@ export class Toc extends Component {
     let observed = this.body;
     if (observed) resize.observe(observed, { box: "content-box" });
     if (this.reading) {
+      // A new reading pane can mount before previewMode receives its text.
+      let awaitingContent = !view.previewMode.get();
       const observer = new this.win.MutationObserver(() => {
+        if (awaitingContent && view.previewMode.get()) {
+          awaitingContent = false;
+          this.rebuild(
+            view.file && view.app.metadataCache.getFileCache(view.file),
+          );
+        }
         const body = this.body;
         if (body !== observed) {
           if (observed) resize.unobserve(observed);
@@ -231,7 +261,11 @@ export class Toc extends Component {
     if (this.file !== this.view.file) return;
     this.win.clearTimeout(this.refresh);
     this.dirty = false;
-    const next = outline(this.text(), cache);
+    this.allHeadings = outline(this.text(), cache);
+    this.filterHeadings();
+  }
+  private filterHeadings() {
+    const next = this.allHeadings.filter((h) => h.level <= this.settings.depth);
     if (JSON.stringify(next) === JSON.stringify(this.headings)) {
       this.track();
       return;
@@ -268,9 +302,12 @@ export class Toc extends Component {
     const box = scroll.getBoundingClientRect();
     const frame = this.view.contentEl.getBoundingClientRect();
     const body = this.body;
-    const { hit, gap, fixed } = body?.clientWidth
-      ? measure(scroll, body)
-      : { hit: 0, gap: 0, fixed: 0 };
+    const left = this.settings.side === "left";
+    const metrics = body?.clientWidth
+      ? measure(scroll, body, left)
+      : { hit: 0, gap: 0, fixed: 0, inner: undefined };
+    const { hit, gap, fixed } = metrics;
+    const inner = metrics.inner ?? box.left + scroll.clientLeft;
     const height = scroll.clientHeight;
     this.width = Number.isFinite(hit) ? hit : 0;
     this.capacity = Math.max(1, Math.floor((height * 0.7) / 8));
@@ -281,14 +318,25 @@ export class Toc extends Component {
       scroll.clientWidth +
       (fixed > 0 ? 0 : 12);
     const offset = this.width ? (gap - hit) / 2 : 0;
+    root.toggleClass("is-left", left);
     root.setCssProps({
-      right: right + offset + "px",
+      "--glance-accent": this.settings.themeAccent
+        ? "var(--interactive-accent)"
+        : this.settings.color,
+      left: left ? inner - frame.left + offset + "px" : "auto",
+      right: left ? "auto" : right + offset + "px",
       top: box.top - frame.top + "px",
       height: height + "px",
       width: this.width + "px",
       "--panel-max":
-        Math.max(0, scroll.clientWidth - offset - 16 - (fixed > 0 ? 0 : 12)) +
-        "px",
+        Math.max(
+          0,
+          scroll.clientWidth -
+            offset -
+            16 -
+            (fixed > 0 ? 0 : 12) -
+            (inner - box.left - scroll.clientLeft),
+        ) + "px",
     });
     root.toggleClass("is-narrow", !this.width);
     this.paint();
@@ -315,9 +363,15 @@ export class Toc extends Component {
       );
     }
     if (index < 0 && this.reading)
-      index = this.reading.current(this.lines, this.parent, bottom);
+      index = this.reading.current(
+        this.lines,
+        this.parent,
+        bottom,
+        this.offset,
+      );
     else if (index < 0 && cm) {
-      const y = scroll.getBoundingClientRect().top + 24 - cm.documentTop;
+      const y =
+        scroll.getBoundingClientRect().top + this.offset - cm.documentTop;
       const line =
         y < 0
           ? -1
@@ -362,14 +416,17 @@ export class Toc extends Component {
       this.locked = false;
       this.scheduleClose();
     } else if (!this.locked && !this.opened)
-      this.timer = this.win.setTimeout(() => this.open(false), 100);
+      this.timer = this.win.setTimeout(
+        () => this.open(false),
+        this.settings.openDelay,
+      );
   }
   scheduleClose() {
     this.clearTimer();
     if (this.opened)
       this.timer = this.win.setTimeout(() => {
         if (!this.inside && !this.panel.matches(":focus-within")) this.close();
-      }, 200);
+      }, this.settings.closeDelay);
   }
   open(keyboard: boolean) {
     this.clearTimer();
@@ -408,7 +465,7 @@ export class Toc extends Component {
     this.close();
     this.inputAt = -Infinity;
     if (!cm) {
-      this.reading?.go(i, this.lines, this.parent, (actual) => {
+      this.reading?.go(i, this.lines, this.parent, this.offset, (actual) => {
         this.selected = actual;
         this.track();
       });
@@ -417,7 +474,7 @@ export class Toc extends Component {
     this.selected = i;
     const pos = cm.state.doc.line(this.lines[i] + 1).from;
     const effects = [
-      EditorView.scrollIntoView(pos, { y: "start", yMargin: 24 }),
+      EditorView.scrollIntoView(pos, { y: "start", yMargin: this.offset }),
     ];
     foldedRanges(cm.state).between(pos, pos, (from, to) => {
       if (from < pos && pos <= to) effects.push(unfoldEffect.of({ from, to }));
@@ -429,7 +486,7 @@ export class Toc extends Component {
         cm.documentTop +
         cm.lineBlockAt(pos).top -
         scroll.getBoundingClientRect().top -
-        24;
+        this.offset;
       this.track();
     });
   }
