@@ -13,6 +13,7 @@ A lightweight, Notion-style floating table of contents for **Obsidian Desktop**.
 ## Features
 
 - Highlights the heading you are reading as you scroll, wherever your cursor is.
+- Jumps to the next or previous heading with your own hotkeys, without opening the outline.
 - Works in Live Preview, Source Mode and Reading View.
 - Tracks each split pane and pop-out window separately.
 - Hides the rail when the margin is too narrow, so it stays out of the way of your text.
@@ -33,15 +34,6 @@ Hover over the rail at the edge of a note to open the outline, then click a head
 To use the keyboard, run **Glance TOC: Open table of contents** from the command palette or assign it a hotkey. This also works when the rail is hidden.
 
 To move without opening the outline, assign hotkeys to **Go to next heading** and **Go to previous heading** in **Settings → Hotkeys**.
-
-While the outline is open:
-
-| Key | Action |
-| --- | --- |
-| `↑` / `↓` | Previous or next heading |
-| `Home` / `End` | First or last heading |
-| `Enter` | Jump to the heading |
-| `Esc` | Close |
 
 ## Settings
 
