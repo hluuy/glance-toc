@@ -4,6 +4,7 @@ import { MarkdownView } from "obsidian";
 import { performanceRun } from "./performance.ts";
 import { checkSettings } from "./check-settings.ts";
 import { measure } from "./measure.ts";
+import { checkSteps } from "./check-steps.ts";
 import { checkRegressions } from "./check-regressions.ts";
 import { checkTheme } from "./check-theme.ts";
 export default class Acceptance extends Glance {
@@ -61,6 +62,8 @@ export default class Acceptance extends Glance {
           );
           return;
         }
+        // Later checks rewrite Probe.md, so keep its original text for the steps.
+        const fixture = await vault.adapter.read("Probe.md");
         const leaf = w.getLeaf(false);
         await leaf.setViewState({
           type: "markdown",
@@ -642,6 +645,9 @@ export default class Acceptance extends Glance {
             throw Error("T12 reload " + i);
         }
         report["T12 component cycles"] = 10;
+        await vault.create("Steps.md", fixture);
+        await wait(500);
+        await checkSteps(this, check, wait, report);
         await checkRegressions(this, check, wait);
       } catch (e) {
         report.error = String(e);

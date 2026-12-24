@@ -1,6 +1,6 @@
 import { ui } from "./locale.ts";
 import { MarkdownView, Plugin, Notice, editorLivePreviewField } from "obsidian";
-import { EditorView } from "@codemirror/view";
+import { EditorView, ViewPlugin } from "@codemirror/view";
 import { Toc } from "./toc.ts";
 import type { Sections } from "./reading.ts";
 import { preferences, type Preferences } from "./settings.ts";
@@ -99,7 +99,10 @@ export default class Glance extends Plugin {
           this.panes.set(v, toc);
           this.addChild(toc);
           toc.register(v.containerEl.onWindowMigrated(schedule));
-        } else this.panes.get(v)?.layout();
+        } else {
+          this.panes.get(v)?.syncContent();
+          this.panes.get(v)?.layout();
+        }
       }
       for (const v of this.panes.keys()) if (!visible.has(v)) drop(v);
     };
@@ -115,21 +118,32 @@ export default class Glance extends Plugin {
           schedule();
       }),
     );
+    // Loading a file replaces the editor state without a document change.
+    this.registerEditorExtension(
+      ViewPlugin.define(() => {
+        schedule();
+        return {};
+      }),
+    );
     this.registerEvent(w.on("active-leaf-change", schedule));
     this.registerEvent(w.on("layout-change", schedule));
     this.registerEvent(w.on("file-open", schedule));
     this.registerEvent(w.on("css-change", schedule));
     w.onLayoutReady(schedule);
-    this.addCommand({
-      id: "open",
-      name: ui.open,
-      checkCallback: (checking) => {
-        const current = this.current;
-        if (!current) return false;
-        if (!checking && !current.open(true))
-          new Notice(current.allHeadings.length ? ui.filtered : ui.empty);
-        return true;
-      },
-    });
+    const command = (id: string, name: string, run: (toc: Toc) => boolean) =>
+      this.addCommand({
+        id,
+        name,
+        checkCallback: (checking) => {
+          const current = this.current;
+          if (!current) return false;
+          if (!checking && !run(current))
+            new Notice(current.allHeadings.length ? ui.filtered : ui.empty);
+          return true;
+        },
+      });
+    command("open", ui.open, (toc) => toc.open(true));
+    command("next-heading", ui.next, (toc) => toc.step(1));
+    command("previous-heading", ui.previous, (toc) => toc.step(-1));
   }
 }

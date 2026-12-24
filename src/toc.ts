@@ -31,6 +31,9 @@ export class Toc extends Component {
     return this.boundFile;
   }
   private boundFile?: MarkdownView["file"];
+  // The text that the current headings came from.
+  private source: unknown;
+  private loading = true;
   win!: typeof window;
   root!: HTMLElement;
   rail!: HTMLElement;
@@ -65,6 +68,8 @@ export class Toc extends Component {
         };
     }, 250);
   }
+  // Reading View target that is still being located.
+  private pending = -1;
   inputAt = -Infinity;
   inputTop = 0;
   drag = false;
@@ -321,19 +326,12 @@ export class Toc extends Component {
     let observed = this.body;
     if (observed) resize.observe(observed, { box: "content-box" });
     if (this.reading) {
-      // A new reading pane can mount before previewMode receives its text.
-      let awaitingContent = !view.previewMode.get();
       const observer = new this.win.MutationObserver(() => {
         if (pending && pending.text === this.text()) {
-          awaitingContent = false;
+          this.loading = false;
           this.rebuild(pending.cache);
           pending = undefined;
-        } else if (awaitingContent && view.previewMode.get()) {
-          awaitingContent = false;
-          this.rebuild(
-            view.file && view.app.metadataCache.getFileCache(view.file),
-          );
-        }
+        } else this.syncContent();
         const body = this.body;
         if (body !== observed) {
           if (observed) resize.unobserve(observed);
@@ -396,11 +394,28 @@ export class Toc extends Component {
     this.win.clearTimeout(this.refresh);
     this.refresh = this.win.setTimeout(() => this.rebuild(), 150);
   }
+  private get content() {
+    return this.cm?.state.doc ?? this.view.previewMode.get();
+  }
+  // While a file loads, the view is empty or still holds the previous note.
+  // The first new text is that file, so its cache applies. Later changes can
+  // be ahead of the cache.
+  syncContent() {
+    const { content, view } = this;
+    if (this.dirty || !content.length || content === this.source) return;
+    const cache =
+      this.loading && view.file
+        ? view.app.metadataCache.getFileCache(view.file)
+        : null;
+    this.loading = false;
+    this.rebuild(cache);
+  }
   rebuild(cache?: CachedMetadata | null) {
     if (this.file !== this.view.file) return;
     this.win.clearTimeout(this.refresh);
     this.dirty = false;
     this.reading?.resetPositions();
+    this.source = this.content;
     this.allHeadings = outline(this.text(), cache);
     this.filterHeadings();
   }
@@ -616,7 +631,47 @@ export class Toc extends Component {
     this.panel.inert = true;
     this.clearTimer();
   }
+  // Skip headings inside folded sections so stepping keeps them folded.
+  private folded(i: number) {
+    const { cm, reading } = this;
+    if (reading) return reading.ancestor(i, this.lines, this.parent) !== i;
+    if (!cm || this.lines[i] >= cm.state.doc.lines) return false;
+    const pos = cm.state.doc.line(this.lines[i] + 1).from;
+    let hidden = false;
+    foldedRanges(cm.state).between(pos, pos, (from, to) => {
+      if (from < pos && pos <= to) hidden = true;
+    });
+    return hidden;
+  }
+  private scrolledPast(i: number) {
+    const { cm, scroll } = this;
+    const line = this.lines[i];
+    const top = cm
+      ? cm.documentTop + cm.lineBlockAt(cm.state.doc.line(line + 1).from).top
+      : this.reading?.headingTop(line);
+    // An unrendered current heading is far above the viewport.
+    return (
+      top === undefined ||
+      top < scroll.getBoundingClientRect().top + this.offset - 2
+    );
+  }
+  step(direction: 1 | -1) {
+    if (this.dirty) this.rebuild();
+    if (!this.headings.length) return false;
+    this.updatePosition();
+    const chosen = this.pending >= 0 ? this.pending : this.selected;
+    const from = chosen >= 0 ? chosen : this.active;
+    // Like a media player, going back first returns to the current heading.
+    let i =
+      direction < 0 && chosen < 0 && from >= 0 && this.scrolledPast(from)
+        ? from
+        : from + direction;
+    while (this.headings[i] && this.folded(i)) i += direction;
+    if (this.headings[i]) this.jump(i);
+    return true;
+  }
   cancelJump() {
+    this.pending = -1;
     this.anchor = undefined;
     this.win.clearTimeout(this.settle);
     this.reading?.cancel();
@@ -635,7 +690,9 @@ export class Toc extends Component {
     this.close();
     this.inputAt = -Infinity;
     if (!cm) {
+      this.pending = i;
       this.reading?.go(i, this.lines, this.parent, this.offset, (actual) => {
+        this.pending = -1;
         this.selected = actual;
         if (actual >= 0) this.rememberPosition();
         this.track();

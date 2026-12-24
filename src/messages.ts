@@ -1,6 +1,8 @@
 const en = {
   toc: "Table of contents",
   open: "Open table of contents",
+  next: "Go to next heading",
+  previous: "Go to previous heading",
   saveError: "Could not save settings. Check write access to your vault.",
   filtered: "No headings match the selected depth.",
   empty: "This note has no headings.",
@@ -33,6 +35,9 @@ const en = {
   distance: "Where the current heading changes",
   distanceHint:
     "A heading becomes current when it scrolls to within this distance of the top. Selecting a heading also moves it here.",
+  hotkeys: "Hotkeys",
+  hotkeysHint:
+    "To set hotkeys for opening the outline and moving between headings, search for Glance TOC under Hotkeys in Obsidian's settings.",
   resetAll: "Reset all settings",
   resetHint: "Restore the defaults for this vault.",
   reset: "Restore defaults",
@@ -40,6 +45,8 @@ const en = {
 const ko: typeof en = {
   toc: "목차",
   open: "현재 창의 목차 열기",
+  next: "다음 제목으로 이동",
+  previous: "이전 제목으로 이동",
   saveError:
     "목차 설정을 저장하지 못했습니다. 보관함의 쓰기 권한을 확인하세요.",
   filtered: "설정한 깊이에 표시할 제목이 없습니다",
@@ -72,6 +79,9 @@ const ko: typeof en = {
   distance: "현재 제목이 바뀌는 위치",
   distanceHint:
     "스크롤한 제목이 화면 위에서 이 거리까지 올라오면 현재 제목으로 표시합니다. 목차에서 고른 제목도 이 위치로 이동합니다.",
+  hotkeys: "단축키",
+  hotkeysHint:
+    "목차 열기와 다음·이전 제목 이동의 단축키는 Obsidian 설정의 ‘단축키’에서 ‘Glance TOC’를 검색해 지정할 수 있습니다.",
   resetAll: "모든 설정 초기화",
   resetHint: "이 보관함의 Glance TOC 설정을 기본값으로 되돌립니다.",
   reset: "기본값 복원",

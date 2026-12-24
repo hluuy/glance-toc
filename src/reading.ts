@@ -84,6 +84,13 @@ export class Reading {
   private target(line: number) {
     return this.mounted().find((b) => b.line === line && b.heading)?.heading;
   }
+  // Undefined while the heading is not rendered.
+  headingTop(line: number) {
+    const h = this.target(line);
+    return h?.getClientRects().length
+      ? h.getBoundingClientRect().top
+      : undefined;
+  }
   private collapsed(line: number) {
     const h = this.target(line);
     return (

@@ -32,6 +32,10 @@ Hover over the rail at the edge of a note to open the outline, then click a head
 
 To use the keyboard, run **Glance TOC: Open table of contents** from the command palette or assign it a hotkey. This also works when the rail is hidden.
 
+To move without opening the outline, assign hotkeys to **Go to next heading** and **Go to previous heading** in **Settings → Hotkeys**.
+
+While the outline is open:
+
 | Key | Action |
 | --- | --- |
 | `↑` / `↓` | Previous or next heading |

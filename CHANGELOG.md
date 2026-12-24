@@ -2,6 +2,12 @@
 
 All notable changes to **Glance TOC** are documented in this file.
 
+## [1.1.0] - 2026-12-24
+
+- Added commands to go to the next and previous heading without opening the outline. Assign hotkeys in Obsidian's settings.
+- Added a note in the plugin settings on where to assign hotkeys.
+- Fixed missing headings after switching notes when the layout changed while the note was loading.
+
 ## [1.0.1] - 2026-12-23
 
 - Resolved the errors and warnings from the Obsidian community plugin review. Behavior is unchanged.

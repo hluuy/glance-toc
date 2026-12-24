@@ -70,4 +70,45 @@ export async function checkRegressions(
   read.view.previewMode.applyScroll(read.lines[2] + 10);
   await wait(500);
   check("reading external scroll", read.active === 2 && read.selected === -1);
+
+  // Layout events can arrive between the file name and its text while loading.
+  const short = await vault.create("Short.md", "# One\n\ntext");
+  const long = await vault.create("LongList.md", body.repeat(3));
+  await wait(500);
+  const slow = (key: "read" | "cachedRead") => {
+    const original = vault[key].bind(vault);
+    vault[key] = async (target) => {
+      const text = await original(target);
+      await wait(200);
+      return text;
+    };
+  };
+  slow("read");
+  slow("cachedRead");
+  try {
+    for (const mode of ["preview", "source"])
+      for (const [target, count] of [
+        [short, 1],
+        [long, 12],
+        [short, 1],
+      ] as const) {
+        const loaded = leaf.openFile(target, {
+          state: { mode, source: false },
+        });
+        for (let i = 0; i < 12; i++) {
+          workspace.trigger("layout-change");
+          await wait(30);
+        }
+        await loaded;
+        await wait(500);
+        check(
+          "loading " + mode + " " + target.basename,
+          plugin.current?.headings.length === count,
+        );
+      }
+  } finally {
+    // Uncover the prototype methods.
+    Reflect.deleteProperty(vault, "read");
+    Reflect.deleteProperty(vault, "cachedRead");
+  }
 }

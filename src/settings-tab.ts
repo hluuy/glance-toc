@@ -122,6 +122,7 @@ export class GlanceSettingsTab extends PluginSettingTab {
           slider(ui.distance, "pixels", "px", undefined, ui.distanceHint),
         ],
       },
+      { name: ui.hotkeys, desc: ui.hotkeysHint },
       {
         name: ui.resetAll,
         desc: ui.resetHint,
