@@ -1,8 +1,8 @@
 # Glance TOC
 
-[한국어 문서 (Korean)](README.ko.md)
+[한국어](README.ko.md)
 
-A lightweight, Notion-style floating table of contents for **Obsidian Desktop**. Glance at the edge of your note to see where you are, hover to inspect surrounding headings, and click to jump—without opening the sidebar or changing your note width.
+A lightweight, Notion-style floating table of contents for **Obsidian Desktop**. Glance at the edge of your note to see where you are, hover to open the outline, and click a heading to jump to it.
 
 ![Glance TOC demo](docs/assets/demo.gif)
 
@@ -12,102 +12,56 @@ A lightweight, Notion-style floating table of contents for **Obsidian Desktop**.
 
 ## Features
 
-- **Cursor-independent reading tracker**: Highlights the active heading based on scroll position rather than cursor placement, updating once per animation frame.
-- **Works across all Markdown modes**: Supports Live Preview, Source Mode, and Reading View.
-- **Multi-pane & pop-out window ready**: Tracks scroll, active heading, and hover state independently for every split pane and pop-out OS window. Does not inject into Hover Editor, popovers, Canvas cards, or embeds.
-- **Accurate heading parsing**: Ignores fake headings inside code blocks, blockquotes, callouts, and lists; disambiguates duplicate headings by document position; flattens links and inline Markdown formatting.
-- **Space-aware rail**: Automatically scales down between 20–32 px of available margin and hides cleanly below 20 px so it never blocks text selection or scrollbars.
-- **Full keyboard navigation**: Open and navigate the outline without a mouse, even when the margin is too narrow to show the rail.
-- **Theme & language aware**: Follows Obsidian CSS variables, supports light and dark modes (verified with Default, Minimal, and AnuPpuccin), and automatically switches between English and Korean based on Obsidian's language setting.
-- **Private & non-destructive**: Makes zero network requests, collects no telemetry, and never modifies your notes.
+- Highlights the heading you are reading as you scroll, wherever your cursor is.
+- Works in Live Preview, Source Mode and Reading View.
+- Tracks each split pane and pop-out window separately.
+- Hides the rail when the margin is too narrow, so it stays out of the way of your text.
+- Follows your theme and Obsidian's language (English or Korean).
+- Makes no network requests and never modifies your notes.
 
 ## Installation
 
-### From Community Plugins (once listed)
+1. Open **Settings → Community plugins → Browse** in Obsidian.
+2. Search for **Glance TOC**, then install and enable it.
 
-1. Open **Settings → Community plugins** in Obsidian.
-2. Search for **Glance TOC** and install it.
-3. Enable **Glance TOC**.
-
-### Manual installation
-
-1. Download `main.js`, `manifest.json`, and `styles.css` from the latest [GitHub Release](https://github.com/hluuy/glance-toc/releases) (or extract the release ZIP).
-2. Place the three files in `<your-vault>/.obsidian/plugins/glance-toc/`.
-3. Reload Obsidian and enable **Glance TOC** under **Settings → Community plugins**.
-
-> When updating manually, keep your existing `data.json` file to preserve your preferences.
+To install manually, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/hluuy/glance-toc/releases/latest) into `<your-vault>/.obsidian/plugins/glance-toc/`, then restart Obsidian and enable the plugin.
 
 ## Usage
 
-- Hover over the floating bar on the edge of a Markdown note to open the outline panel (default: 100 ms open delay, 200 ms close delay).
-- Click any heading to jump to it.
-- Run **Glance TOC: Open table of contents** from the Command Palette (or bind a hotkey) to open the panel at any time—even when the rail is hidden due to narrow margins.
+Hover over the rail at the edge of a note to open the outline, then click a heading to jump to it.
 
-### Keyboard navigation
-
-The currently read heading is marked with bold text and a 3×14 px vertical accent bar; keyboard focus is shown with a distinct outline. Focusing a truncated heading reveals its full text beside the panel.
+To use the keyboard, run **Glance TOC: Open table of contents** from the command palette or assign it a hotkey. This also works when the rail is hidden.
 
 | Key | Action |
 | --- | --- |
-| `↑` / `↓` | Select previous or next heading |
-| `Home` / `End` | Jump to first or last heading |
-| `Page Up` / `Page Down` | Scroll the outline list when longer than the panel |
-| `Enter` | Jump to the selected heading and close |
-| `Esc` | Close the panel and restore previous focus |
-| `Tab` / `Shift+Tab` | Leave the panel without tabbing through every heading |
+| `↑` / `↓` | Previous or next heading |
+| `Home` / `End` | First or last heading |
+| `Enter` | Jump to the heading |
+| `Esc` | Close |
 
 ## Settings
 
-Configure Glance TOC in **Settings → Glance TOC**. Changes apply immediately across all open panes in the vault and are saved to `.obsidian/plugins/glance-toc/data.json`.
+Change the rail's side, heading depth, accent color, font size, heading spacing, background opacity, hover delays and where the current heading changes.
 
 ![Glance TOC settings](docs/assets/settings-dark.png)
 
-The panel can match your setup. This example uses a custom accent color, larger text, tighter spacing and a translucent background:
+This example uses a custom accent color, larger text, tighter spacing and a translucent background:
 
 ![Glance TOC with a custom accent color, larger text and a translucent panel](docs/assets/preview-custom.png)
 
-| Setting | Default | Options |
-| --- | --- | --- |
-| **Bar position** | Right | Right, Left |
-| **Heading depth** | H1–H6 | H1 only up to H1–H6 |
-| **Use theme accent color** | On | Toggle off to pick a custom hex accent color |
-| **Use theme font size** | On | Toggle off to pick 11–20 px. The panel width scales with the font size |
-| **Heading spacing** | 12 px | 4–24 px (2 px steps) |
-| **Background opacity** | 100% | 50–100% (5% steps) |
-| **Open delay** | 100 ms | 0–1,000 ms (25 ms steps) |
-| **Close delay** | 200 ms | 0–1,000 ms (25 ms steps) |
-| **Where the current heading changes** | 24 px | 0–200 px from the top. Selected headings also move here |
-| **Reset all settings** | — | Restores all defaults for the current vault |
+## Compatibility
 
-If a custom accent color has low contrast against the panel background, Glance TOC keeps your color and adds a subtle border around the active marker for legibility.
+- Requires Obsidian 1.16.2 or later on desktop.
+- Tested on Windows with the Default, Minimal and AnuPpuccin themes. Not yet tested on macOS.
+- In Reading View, jumping to a heading inside a folded section takes you to its nearest visible parent.
 
-## Compatibility & Known Limitations
+## Feedback
 
-- **Desktop only** (`isDesktopOnly: true`): Requires Obsidian **1.16.2** or later.
-- **Verified environments**: Windows with Obsidian 1.16.2 across Default, Minimal 9.1.4, and AnuPpuccin 1.6.1 themes in both light and dark modes. Testing on macOS hardware is still pending.
-- **Reading View folded sections**: If a target heading is inside a collapsed section in Reading View, Glance TOC jumps to the nearest visible parent heading and shows a notice. If delayed rendering prevents locating the heading within 1 second, the jump cancels cleanly without false highlighting.
+Found a bug or have an idea? [Open an issue](https://github.com/hluuy/glance-toc/issues). For bugs, include your Obsidian version, operating system and theme. English and Korean are both welcome.
 
-## Development
+## More
 
-Requires **Node.js 24+**.
-
-```bash
-npm ci
-npm run lint
-npm test
-npm run build
-```
-
-- `npm run dev` — watch mode build.
-- `npm run lint` — checks production sources with [`eslint-plugin-obsidianmd`](https://github.com/obsidianmd/eslint-plugin) (`--max-warnings 0`).
-- `npm test` — runs unit tests for heading parsing, margin calculation, contrast, localization, and settings validation.
-- `npm run accept`, `npm run settings`, `npm run themes`, `npm run perf` — automated desktop verification suites executed in an isolated `.lab/` vault via `obsidian-launcher` (never modifies user vaults).
-
-## Documentation
-
-- [Changelog](CHANGELOG.md)
-- [v1.0.1 Validation Report (Korean)](docs/validation-1.0.1.md)
-- [Product Specification (v3, Korean)](Glance-TOC-Spec_v3.md)
+See the [changelog](CHANGELOG.md) and the [specification (Korean)](docs/spec.md).
 
 ## License
 
